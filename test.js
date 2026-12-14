@@ -201,3 +201,22 @@ test('level 1 multiplication, division and word problems stay within the workboo
     }
   }
 });
+
+test('level 1 fractions use only halves, thirds, quarters and sixths (the workbook works with thirds and sixths)', () => {
+  setLV(1);
+  const fracGens = ['qFracShape', 'qFracTerms', 'qFracOfQty', 'qFracKind', 'qWholeFrac', 'qToMixed', 'qToImproper', 'qImproperWhole', 'qCmpSame', 'qCmpOne', 'qCmpMixed', 'qOrder3'];
+  const text = q => [q.q, q.explain, ...(q.options ? q.options.filter(o => o.ok).map(o => o.h) : [])].join(' '); // wrong options (common mistakes) may look different
+  for (const name of fracGens) {
+    for (let i = 0; i < 400; i++) {
+      const q = GENS[name]();
+      for (const [, d] of text(q).matchAll(/class="d">(\d+)</g)) assert.ok([2, 3, 4, 6].includes(Number(d)), `${name}: denominator ${d} is outside 2/3/4/6`);
+      for (const [, w] of text(q).matchAll(/class="mx"><b>(\d+)</g)) assert.ok(Number(w) <= 3 + 1, `${name}: whole part ${w} too large`);
+    }
+  }
+  // "how many in one whole" never asks about fifths, eighths or tenths
+  for (let i = 0; i < 300; i++) assert.ok([2, 3, 4, 6].includes(GENS.qWholeFrac().answer));
+  setLV(2);                                              // the challenge level keeps the wider range
+  const seen = new Set();
+  for (let i = 0; i < 800; i++) for (const [, d] of text(GENS.qFracShape()).matchAll(/class="d">(\d+)</g)) seen.add(Number(d));
+  assert.ok([...seen].some(d => d > 6), 'level 2 should still use denominators above 6');
+});
