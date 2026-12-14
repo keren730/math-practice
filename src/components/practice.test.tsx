@@ -1,0 +1,88 @@
+// The rules of a practice: retry until correct, one point for a first-try success, a miss counts once.
+import { beforeEach, expect, test, vi } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import { renderApp, stats } from '../test/render';
+import { num, mc } from '../questions/make';
+
+vi.mock('../questions/session', async orig => {
+  const real = await orig<typeof import('../questions/session')>();
+  return { ...real, questionsFor: vi.fn() };
+});
+import { questionsFor } from '../questions/session';
+
+const q = (sel: string) => document.querySelector(sel) as HTMLElement | null;
+const qa = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
+const nextBtn = () => screen.queryByRole('button', { name: /השאלה הבאה|לסיום/ });
+
+beforeEach(() => {
+  const a = { ...num('3 + 4 = ?', 7, 'שבע'), sub: 'place' };
+  const b = { ...mc('איזה גדול?', '9', ['1', '2', '3'], 'תשעה', { fixed: true }), sub: 'place' };
+  vi.mocked(questionsFor).mockReturnValue([a, b]);
+});
+
+async function start(user: ReturnType<typeof renderApp>['user']) {
+  await user.type(q('#nm')!, 'דנה');
+  await user.click(screen.getByRole('button', { name: 'יאללה, מתחילים!' }));
+  await user.click(qa('.tile')[0]);
+  await user.click(qa('.subbtn')[0]);
+}
+const typeAnswer = async (user: ReturnType<typeof renderApp>['user'], v: string) => {
+  await user.type(q('.numrow input')!, v);
+  await user.click(screen.getByRole('button', { name: 'בדיקה' }));
+};
+
+test('a wrong answer can be retried until right; only the first try scores', async () => {
+  const { user } = renderApp();
+  await start(user);
+
+  await typeAnswer(user, '5');                       // wrong
+  expect(await screen.findByText('לא בדיוק. נסו שוב!')).toBeTruthy();
+  expect(nextBtn()).toBeNull();
+  expect(screen.queryByRole('button', { name: 'הראו לי את הפתרון' })).toBeNull();   // help only after two misses
+  await waitFor(() => expect(q('.numrow input')).toHaveValue(''));
+  await typeAnswer(user, '7');                       // right, on the second try
+  expect(await screen.findByText(/הצלחתם!/)).toBeTruthy();
+  expect(stats().a.place).toMatchObject({ t: 1, c: 0, r: '0' });   // counted once, as a miss
+  await user.click(nextBtn()!);
+
+  await user.click(screen.getByRole('button', { name: '9' }));      // multiple choice, right at once
+  expect(stats().a.place).toMatchObject({ t: 2, c: 1, r: '01' });
+  await user.click(nextBtn()!);                      // "לסיום"
+
+  expect(q('.grade')).toHaveTextContent('1');
+  expect(q('.grade')).toHaveTextContent('מתוך 2');
+  expect(screen.getByRole('button', { name: /לתרגל שוב את הטעויות \(1\)/ })).toBeTruthy();
+  expect(stats().log).toHaveLength(1);
+  expect(stats().log[0]).toMatchObject({ s: 1, n: 2 });
+});
+
+test('practising the mistakes again is not counted in the stats', async () => {
+  const { user } = renderApp();
+  await start(user);
+  await typeAnswer(user, '5');
+  await waitFor(() => expect(q('.numrow input')).toHaveValue(''));
+  await typeAnswer(user, '7');
+  await user.click(nextBtn()!);
+  await user.click(screen.getByRole('button', { name: '9' }));
+  await user.click(nextBtn()!);
+
+  await user.click(screen.getByRole('button', { name: /לתרגל שוב את הטעויות/ }));
+  expect(q('.top .cnt')).toHaveTextContent('1 מתוך 1');
+  await typeAnswer(user, '7');
+  await user.click(nextBtn()!);
+  expect(q('.grade')).toHaveTextContent('מתוך 1');
+  expect(stats().a.place.t).toBe(2);                 // unchanged
+  expect(stats().log).toHaveLength(1);               // the retry is not logged
+});
+
+test('the solution can be shown after two misses and the answer is not scored', async () => {
+  const { user } = renderApp();
+  await start(user);
+  for (const v of ['1', '2']) {
+    await typeAnswer(user, v);
+    await waitFor(() => expect(q('.numrow input')).toHaveValue(''));
+  }
+  await user.click(await screen.findByRole('button', { name: 'הראו לי את הפתרון' }));
+  expect(screen.getByText(/הפתרון:/)).toBeTruthy();
+  expect(stats().a.place).toMatchObject({ t: 1, c: 0 });   // one miss, counted once
+});

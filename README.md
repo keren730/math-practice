@@ -2,58 +2,65 @@
 
 A Hebrew (right-to-left) practice app for 4th-grade math, built around the *שבילים פלוס 10* and geometry workbooks.
 Kids practise by topic, take a full test, see their progress, and can optionally compete on a class board.
-It is a static site: no build step, no framework, hosted on GitHub Pages.
+
+React + TypeScript, built with Vite, hosted on GitHub Pages: https://keren730.github.io/math-practice/
 
 ## Run, test, deploy
 
 ```bash
-npm install      # once: eslint and jsdom (dev tools only, the site itself has no dependencies)
-npm start        # serves http://localhost:8000
-npm test         # unit tests + an end-to-end test that drives the real UI in jsdom
-npm run lint     # eslint, catches missing imports and unused code
-npm run stamp    # after changing any file under js/ or css/ (npm test fails if you forget)
+npm install        # once
+npm start          # dev server with hot reload: http://localhost:5173/math-practice/
+npm test           # Vitest: unit tests + UI tests that drive the real app in jsdom
+npm run lint       # ESLint (TypeScript, React hooks)
+npm run typecheck  # tsc --noEmit
+npm run check      # lint + typecheck + tests, what the deploy runs
+npm run build      # production build into dist/ (npm run preview serves it)
 ```
 
-The page uses ES modules, so open it through `npm start`, not by double-clicking `index.html`.
+**Deploy:** push to `main`. The workflow in `.github/workflows/deploy.yml` lints, type-checks, tests, builds and publishes `dist/` to GitHub Pages.
+It needs a one-time setting: repository Settings, Pages, Build and deployment, Source: **GitHub Actions**.
+Built files are not committed. The Vite `base` is `/math-practice/` (see `vite.config.ts`); change it if the repository is renamed.
 
-**Deploy:** push to `main`. GitHub Pages serves the repo as it is (`.nojekyll`).
 `firestore.rules` is not deployed by Git: paste it into the Firebase console (Firestore, database `math-practice`, Rules) and publish.
 
 ## Structure
 
 ```
-index.html            shell: head, #app, an import map and one module script (hashes added by tools/stamp.js)
-css/style.css         all styles
-js/
-  start.js            entry point; main.js: boot()
-  config.js           constants (practice length, localStorage key, Firebase config)
-  settings.js         the practice level, read by generators through lv()
-  state.js            shared state (progress, current practice, screen, pending invite) with setters
-  storage.js          saving/loading in localStorage: progress, best scores, unfinished practice
-  cloud.js            Firestore for the class board (the only thing stored in the cloud)
-  lib/                random, format (esc, fmt, cleanName), markup (fractions, equations)
-  questions/          generators per topic: decimal, arithmetic, fractions, geometry
-                      topics.js (the curriculum and workbook pages), index.js (registry and question sets)
-  model/              pure logic: stats.js (progress per subtopic, streaks), classboard.js (class codes, ranking)
-  ui/                 shell.js (routing, history, nav), views.js (screens), class-view.js,
-                      quiz.js (a practice), actions.js (buttons and page events), icons.js
-tests/                *.test.js import the modules directly; app-flow.test.mjs drives the whole UI
-tools/stamp.js        cache-busting hashes for index.html
-firestore.rules       security rules for the class board
+index.html              Vite entry (head, fonts, manifest, #app)
+public/                 copied as they are: manifest, icons
+src/
+  main.tsx              mounts <AppProvider><App/></AppProvider>
+  styles.css            all styles
+  config.ts             constants (practice length, localStorage key, Firebase config)
+  types.ts              Question, Progress, Run, class board types
+  storage.ts            localStorage: progress, best scores, level, unfinished practice; pure updates (recordAnswer)
+  cloud.ts              Firestore for the class board behind a small CloudDriver (the Firebase SDK loads on demand)
+  state/AppContext.tsx  all app state, the history-based router, class membership
+  components/           one file per screen: Welcome, Home, Topic, Progress, Me, ClassTab, Practice (+ results)
+  lib/                  random, format, markup (fractions, equations)
+  questions/            generators per topic (decimal, arithmetic, fractions, geometry),
+                        topics.ts (the curriculum and workbook pages), index.ts (registry, question sets),
+                        session.ts (build a practice from an id)
+  model/                pure logic: stats.ts (progress per subtopic, streaks), classboard.ts (class codes, ranking)
+  test/                 test helpers: renderApp, an in-memory fake Firestore
 ```
 
-Rules of thumb: `lib/`, `questions/` and `model/` are pure (no DOM, no storage) and easy to test.
-Screens are strings of HTML; every button has `data-act="name:arg"` and is handled in `ui/actions.js`.
-Anything a kid types and then shows must go through `esc()`.
+Rules of thumb:
+- `lib/`, `questions/` and `model/` are pure (no DOM, no storage) and easy to test. Generators take the level as an argument.
+- Question text, explanations and figures are HTML produced by the generators and rendered with `<Html>`.
+  Anything a kid types is rendered as normal JSX text, which React escapes.
+- There is no router library: screens are a `Route` value kept in the browser history, so the phone's back button works (`state/AppContext.tsx`).
+- Tests sit next to the code (`*.test.ts`, `*.test.tsx`). The UI tests use Testing Library and a fake cloud instead of Firestore.
 
 ## Adding a question type
 
-1. Write a generator in the matching `js/questions/*.js` file. It returns `num(...)` (typed answer) or `mc(...)` (multiple choice).
-   Read the level with `lv()`: level 1 must stay within the workbook, level 2 may be a little harder.
-2. Add it to a subtopic in `questions/topics.js` and to `GENS` in `questions/index.js`.
+1. Write a generator in the matching `src/questions/*.ts` file. It takes the level and returns `num(...)` (typed answer) or `mc(...)` (multiple choice).
+   Level 1 must stay within the workbook, level 2 may be a little harder.
+2. Add it to a subtopic in `questions/topics.ts` and to `GENS` in `questions/index.ts`.
 3. `npm test` checks every generator for well-formed output and the level 1 caps (place value under 100,000, multiplication and division about 200, fractions with denominators 2, 3, 4 and 6).
 
 ## Where data lives
 
 - **On the device (localStorage):** name, level, answers per subtopic, practice log, best scores, an unfinished practice.
+  The keys did not change in the move to React, so progress saved earlier is still there.
 - **In the cloud (only if the kid joins a class):** a nickname and weekly numbers (points, accuracy, streak) under `classes/<class code>/members/<member id>`. The class code is the shared secret.
