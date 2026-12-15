@@ -124,6 +124,6 @@ test('the name and level can be changed, and progress can be reset', async () =>
   vi.spyOn(window, 'confirm').mockReturnValue(true);
   localStorage.setItem('mivdak-d4-v1', '{"x":90}');
   await user.click(screen.getByRole('button', { name: 'איפוס ההתקדמות' }));
-  expect(localStorage.getItem('mivdak-d4-v1')).toBeNull();
+  expect(JSON.parse(localStorage.getItem('mivdak-d4-v1') || '{}')).toEqual({});   // best scores are gone
   expect(stats().name).toBe('מיה');                  // the name and level are kept
 });

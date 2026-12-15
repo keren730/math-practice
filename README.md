@@ -35,8 +35,11 @@ src/
   types.ts              Question, Progress, Run, class board types
   storage.ts            localStorage: progress, best scores, level, unfinished practice; pure updates (recordAnswer)
   cloud.ts              Firestore for the class board behind a small CloudDriver (the Firebase SDK loads on demand)
-  state/AppContext.tsx  all app state, the history-based router, class membership
-  components/           one file per screen: Welcome, Home, Topic, Progress, Me, ClassTab, Practice (+ results)
+  state/                appState.ts (reducer: progress, best scores, level), useRouter.ts (history-based screens, invites),
+                        useClassSync.ts (keeps this kid's board entry fresh), AppContext.tsx (puts them together: useApp())
+  components/           one file per screen: Welcome, Home, Topic, Progress, Me
+    practice/           Practice (container), QuestionCard and Result (render only), usePractice and useQuestion (logic)
+    class/              ClassTab (render only), useJoinClass, useRanking, useBoard, useCopy (logic)
   lib/                  random, format, markup (fractions, equations)
   questions/            generators per topic (decimal, arithmetic, fractions, geometry),
                         topics.ts (the curriculum and workbook pages), index.ts (registry, question sets),
@@ -49,7 +52,8 @@ Rules of thumb:
 - `lib/`, `questions/` and `model/` are pure (no DOM, no storage) and easy to test. Generators take the level as an argument.
 - Question text, explanations and figures are HTML produced by the generators and rendered with `<Html>`.
   Anything a kid types is rendered as normal JSX text, which React escapes.
-- There is no router library: screens are a `Route` value kept in the browser history, so the phone's back button works (`state/AppContext.tsx`).
+- Logic lives in hooks, components only render: a component calls its hook (`usePractice`, `useQuestion`, `useJoinClass`, `useRanking`) and returns JSX.
+- There is no router library: screens are a `Route` value kept in the browser history, so the phone's back button works (`state/useRouter.ts`).
 - Tests sit next to the code (`*.test.ts`, `*.test.tsx`). The UI tests use Testing Library and a fake cloud instead of Firestore.
 
 ## Adding a question type

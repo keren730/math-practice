@@ -1,8 +1,8 @@
 import { useApp } from '../state/AppContext';
-import { ClassTab } from './ClassTab';
+import { ClassTab } from './class/ClassTab';
 import { Home } from './Home';
 import { Me } from './Me';
-import { Practice } from './Practice';
+import { Practice } from './practice/Practice';
 import { ProgressScreen } from './Progress';
 import { TopicScreen } from './Topic';
 import { Welcome } from './Welcome';

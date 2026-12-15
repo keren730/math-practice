@@ -4,12 +4,12 @@ import { TOPICS } from '../questions/topics';
 import { subStat } from '../model/stats';
 import { clearRun, loadRun } from '../storage';
 import { useApp } from '../state/AppContext';
-import type { Topic } from '../types';
+import type { Progress, Topic } from '../types';
 import { BottomNav } from './BottomNav';
 import { Medal } from './Icons';
 
 // Average accuracy over the practised subtopics of a topic (0 when none were practised).
-function topicAccuracy(t: Topic, progress: Parameters<typeof subStat>[1]): number {
+function topicAccuracy(t: Topic, progress: Pick<Progress, 'a'>): number {
   const r = t.subs.map(s => subStat(s.id, progress)).filter(x => x.status !== 'new');
   return r.length ? Math.round(r.reduce((a, x) => a + x.acc, 0) / r.length) : 0;
 }

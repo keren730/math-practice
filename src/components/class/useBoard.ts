@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { getDriver } from '../cloud';
-import type { BoardMember } from '../types';
+import { getDriver } from '../../cloud';
+import type { BoardMember } from '../../types';
 
-export type BoardStatus = 'wait' | 'ok' | 'err';
+type BoardStatus = 'wait' | 'ok' | 'err';
 
 // The live class board: listens while the component is mounted and stops when it goes away.
 export function useBoard(cls: string): { list: BoardMember[]; status: BoardStatus } {

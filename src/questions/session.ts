@@ -5,7 +5,7 @@ import type { Generator, Level, Question } from '../types';
 import { gensFor, mockGens } from './index';
 import { ALLSUBS, TOPICS } from './topics';
 
-export interface PracticeInfo {
+interface PracticeInfo {
   title: string;
   /** The full test uses a fixed list (one generator per question); others draw `n` questions from a pool. */
   exact: boolean;
@@ -21,7 +21,7 @@ export function practiceInfo(id: string): PracticeInfo | null {
 }
 
 /** Draw the questions: every generator is used about equally; repeats of the same question are avoided. */
-export function buildQuestions(gens: Generator[], n: number, exact: boolean, level: Level): Question[] {
+function buildQuestions(gens: Generator[], n: number, exact: boolean, level: Level): Question[] {
   let order: Generator[] = gens;
   if (!exact) {
     let pool: Generator[] = [];

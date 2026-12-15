@@ -13,7 +13,7 @@ export interface NumQuestion {
   sub?: string;              // which subtopic produced it (set by subGens)
 }
 
-export interface McOption { h: string; ok: boolean }
+interface McOption { h: string; ok: boolean }
 
 export interface McQuestion {
   type: 'mc';
@@ -31,7 +31,7 @@ export interface Subtopic { id: string; title: string; pages: string; gens: Gene
 export interface Topic { id: string; title: string; color: string; subs: Subtopic[] }
 
 // ---- saved progress ----
-export interface SubAnswers { c: number; t: number; r: string }   // correct, total, last 20 results ("1"/"0")
+interface SubAnswers { c: number; t: number; r: string }   // correct, total, last 20 results ("1"/"0")
 export interface LogEntry { t: number; id: string; title: string; lv: Level; s: number; n: number }
 export interface Progress {
   a: Record<string, SubAnswers>;     // answers per subtopic

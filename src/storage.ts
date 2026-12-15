@@ -4,7 +4,7 @@ import { KEY } from './config';
 import { dkey } from './model/stats';
 import type { Best, Level, LogEntry, Progress, Run } from './types';
 
-export const SK = KEY + '-stats', RK = KEY + '-run', LK = KEY + '-lv';
+const SK = KEY + '-stats', RK = KEY + '-run', LK = KEY + '-lv';
 
 export const emptyProgress = (): Progress => ({ a: {}, log: [], days: {}, pts: {}, cls: '', mid: '' });
 
