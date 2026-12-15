@@ -25,6 +25,14 @@ test('a right answer plays a bright two-note ding, a wrong one a low boop', asyn
   expect(Math.max(...notes.map(n => n.freq))).toBeLessThan(400);        // low and soft, not a buzzer
 });
 
+test('finishing well plays a rising fanfare', async () => {
+  const { playSound } = await import('./sound');
+  playSound('win');
+  const f = notes.map(n => n.freq);
+  expect(f).toHaveLength(4);
+  expect([...f].sort((a, b) => a - b)).toEqual(f);                       // each note higher than the last
+});
+
 test('muting silences everything and is remembered on the device', async () => {
   const { playSound, setMuted, isMuted } = await import('./sound');
   setMuted(true);

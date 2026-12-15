@@ -39,3 +39,10 @@ test('joining sets the nickname; leaving keeps the member id for next time', () 
   s = reducer(s, { type: 'leaveClass' });
   expect(s.progress).toMatchObject({ cls: '', mid: 'x'.repeat(24) });
 });
+
+test('badges are earned as a side effect of answering and finishing, and reset clears them', () => {
+  let s = reducer(base(), { type: 'finish', id: 'area', title: 'שטח', score: 12, n: 12, now: now.getTime() });
+  expect(s.progress.badges).toEqual(expect.arrayContaining(['first', 'perfect']));
+  s = reducer(s, { type: 'reset' });
+  expect(s.progress.badges).toEqual([]);
+});

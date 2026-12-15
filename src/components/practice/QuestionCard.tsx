@@ -1,6 +1,7 @@
 import type { Question } from '../../types';
 import { Html } from '../Html';
 import { SoundToggle } from '../SoundToggle';
+import { hintFor, missMessage } from './feedback';
 import type { How } from './usePractice';
 import { useQuestion } from './useQuestion';
 
@@ -52,18 +53,23 @@ export function QuestionCard({ q, index, n, title, score, onExit, onMiss, onDone
           </div>
           <div id="fb" ref={feedback}>
             {c.done ? (
-              <div className={'fb ' + (c.how === 'solution' ? 'bad' : 'ok')}>
+              <div className={'fb ' + (c.how === 'solution' ? 'try' : 'ok')}>
                 <h3>
                   {c.how === 'first' && <><span className="mark">✓</span>{c.praise}</>}
                   {c.how === 'retry' && <><span className="mark">✓</span>הצלחתם! התשובה: <Html as="mark" html={c.correct} /></>}
-                  {c.how === 'solution' && <><span className="mark">✗</span>הפתרון: <Html as="mark" html={c.correct} /></>}
+                  {c.how === 'solution' && <><span className="mark" aria-hidden="true">💡</span>הפתרון: <Html as="mark" html={c.correct} /></>}
                 </h3>
                 <Html className="why" html={q.explain} />
               </div>
             ) : c.tries > 0 && (
-              <div className="fb bad">
-                <h3><span className="mark">✗</span>לא בדיוק. נסו שוב!</h3>
-                {c.tries >= 2 && <div className="why">צריכים עזרה? <button className="link" onClick={c.showSolution}>הראו לי את הפתרון</button></div>}
+              <div className="fb try">
+                <h3><span className="mark" aria-hidden="true">↻</span>{missMessage(c.tries)}</h3>
+                {c.tries >= 2 && (
+                  <>
+                    <div className="hintline"><span aria-hidden="true">💡</span> <b>רמז:</b> <Html as="span" html={hintFor(q, c.tries)} /></div>
+                    <div className="why">צריכים עזרה? <button className="link" onClick={c.showSolution}>הראו לי את הפתרון</button></div>
+                  </>
+                )}
               </div>
             )}
           </div>

@@ -17,8 +17,8 @@ export function subStat(id: string, st: Pick<Progress, 'a'>) {
 }
 
 // Consecutive practice days, ending today (or yesterday if there was no practice yet today).
-export function streak(st: Days): number {
-  const d = new Date();
+export function streak(st: Days, now = new Date()): number {
+  const d = new Date(now);
   if (!st.days[dkey(d)]) d.setDate(d.getDate() - 1);
   let n = 0;
   while (st.days[dkey(d)]) { n++; d.setDate(d.getDate() - 1); }

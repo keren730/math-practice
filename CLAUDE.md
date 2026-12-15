@@ -38,10 +38,12 @@ Run a single test file: `npx vitest run src/state/appState.test.ts`.
 src/
   state/        appState.ts (pure reducer: progress, best scores, level), useRouter.ts (history-based screens,
                 invites), useClassSync.ts, AppContext.tsx (combines them; components call useApp())
-  components/   one file per screen; practice/ and class/ have a container, render-only components and hooks
+  components/   one file per screen; practice/, class/ and home/ have render-only components and their hooks
+                (practice/summary.ts and feedback.ts are pure: what a finished practice earned; miss messages and hints)
   questions/    question generators per topic, topics.ts (curriculum + workbook pages), session.ts
-  model/        pure logic: stats.ts (per-subtopic status, streaks), classboard.ts (codes, ranking, ranks)
-  lib/          random, format, markup (fractions/equations as HTML)
+  model/        pure logic: stats.ts (per-subtopic status, streaks), classboard.ts (codes, ranking, ranks),
+                recommend.ts (next practice, daily goal), badges.ts (earned once, kept in the progress)
+  lib/          random, format, markup (fractions/equations as HTML), sound.ts (Web Audio effects, mute setting)
   storage.ts    localStorage (keys start with `mivdak-d4-v1`, do not rename: it would wipe saved progress)
   cloud.ts      Firestore behind a small CloudDriver; tests inject a fake (src/test/fakeCloud.ts)
   types.ts, config.ts, styles.css (one file, all styles)
@@ -56,7 +58,7 @@ public/         manifest and icons.   firestore.rules: published by hand in the 
 - **State changes go through the reducer** in `state/appState.ts` (pure: no storage, timers or randomness; pass
   `now` and ids in the action). Persistence and cloud sync are effects in the provider.
 - **No router library, no state library.** A `Route` object lives in `history.state`.
-- **`lib/`, `model/`, `questions/` are pure** (no DOM, no storage). Generators take the level as an argument
+- **`model/`, `questions/` and `lib/` (except `sound.ts`) are pure** (no DOM, no storage). Generators take the level as an argument
   (`Level` 1 = like the workbook, 2 = challenge) and return `num(...)` or `mc(...)`.
 - **Level 1 must stay within the workbook:** place value below 100,000, multiplication/division about 200,
   fractions with denominators 2, 3, 4, 6. `questions.test.ts` enforces this.
@@ -74,5 +76,7 @@ public/         manifest and icons.   firestore.rules: published by hand in the 
 ## Definition of done
 
 Before you finish any task, run `npm run check` (lint, typecheck, tests) and fix everything until it all passes.
+Keep `README.md` and this file in step with the code: if you add, move or rename a folder or module, change a
+command, or add a saved setting, update their Structure / Commands / data sections in the same task.
 Do not report a task as done with failing checks, and do not skip or weaken a test to get green. If the change
 touches the UI, also look at it in the browser at phone size. Do not commit or push unless asked.

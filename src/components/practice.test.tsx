@@ -133,3 +133,71 @@ test('sounds can be muted from the practice bar and from the Me screen, and it i
   await user.click(screen.getByRole('button', { name: 'פועלים' }));
   expect(localStorage.getItem('mivdak-d4-v1-mute')).toBe('0');
 });
+
+test('a perfect practice is celebrated: confetti, fanfare, points, a new badge, and "one more round" first', async () => {
+  const { user } = renderApp();
+  await start(user);
+  await typeAnswer(user, '7');
+  await user.click(nextBtn()!);
+  await user.click(screen.getByRole('button', { name: '9' }));
+  await user.click(nextBtn()!);
+
+  expect(document.querySelectorAll('.stars')[0]).toHaveTextContent('★★★');
+  expect(q('.confetti')).toBeTruthy();
+  expect(playSound).toHaveBeenLastCalledWith('win');
+  expect(q('.wins')).toHaveTextContent('2 נקודות');
+  expect(q('.newbadge')).toHaveTextContent('תג חדש!');
+  expect(q('.newbadge')).toHaveTextContent('התחלה');
+  const buttons = qa('.actions button').map(b => b.textContent);
+  expect(buttons[0]).toBe('סבב חדש');                                       // the main button keeps the kid playing
+});
+
+test('a weak result is gentle: no confetti, no fanfare', async () => {
+  const { user } = renderApp();
+  await start(user);
+  for (const v of ['1', '2']) { await typeAnswer(user, v); await waitFor(() => expect(q('.numrow input')).toHaveValue('')); }
+  await user.click(await screen.findByRole('button', { name: 'הראו לי את הפתרון' }));
+  await user.click(nextBtn()!);
+  await user.click(screen.getByRole('button', { name: '1' }));              // wrong
+  await user.click(screen.getByRole('button', { name: '2' }));              // wrong
+  await user.click(await screen.findByRole('button', { name: 'הראו לי את הפתרון' }));
+  await user.click(nextBtn()!);
+  expect(q('.confetti')).toBeNull();
+  expect(playSound).not.toHaveBeenCalledWith('win');
+  expect(q('.result')).toHaveTextContent('לא נורא');
+});
+
+test('misses are gentle: the message changes, a hint comes after the second miss, nothing is red', async () => {
+  vi.mocked(questionsFor).mockReturnValue([{ ...num('חשבו: 19 × 7 = ?', 133, 'מפרקים את 19:<br><span class="eq">10 × 7 = 70</span><br>מחברים: <span class="eq">133</span>'), sub: 'place' }]);
+  const { user } = renderApp();
+  await start(user);
+
+  await typeAnswer(user, '5');
+  expect(await screen.findByText('לא בדיוק. נסו שוב!')).toBeTruthy();
+  expect(q('.hintline')).toBeNull();                                          // no hint yet
+  await waitFor(() => expect(q('.numrow input')).toHaveValue(''));
+
+  await typeAnswer(user, '6');
+  expect(await screen.findByText('עוד ניסיון, אתם יכולים!')).toBeTruthy();   // a different line
+  expect(q('.hintline')).toHaveTextContent('רמז: מפרקים את 19:');             // the first step, not the answer
+  expect(q('.hintline')).not.toHaveTextContent('133');
+  expect(q('.fb.try')).toBeTruthy();
+  expect(q('.fb.bad')).toBeNull();
+  expect(q('.fb .mark')).not.toHaveTextContent('✗');
+
+  await user.click(await screen.findByRole('button', { name: 'הראו לי את הפתרון' }));
+  expect(q('.fb.try')).toHaveTextContent('הפתרון:');                           // the solution is also a calm box
+  expect(q('.fb.try .mark')).not.toHaveTextContent('✗');
+});
+
+test('a hint that would give the answer away is replaced by a nudge', async () => {
+  vi.mocked(questionsFor).mockReturnValue([{ ...num('ערך הספרה 3 ב-32,769?', 30000, 'הספרה 3 במקום עשרות האלפים, ערכה <span class="eq">30,000</span>.'), sub: 'place' }]);
+  const { user } = renderApp();
+  await start(user);
+  await typeAnswer(user, '1');
+  await waitFor(() => expect(q('.numrow input')).toHaveValue(''));
+  await typeAnswer(user, '2');
+  await screen.findByRole('button', { name: 'הראו לי את הפתרון' });
+  expect(q('.hintline')).toBeTruthy();
+  expect(q('.hintline')).not.toHaveTextContent('30,000');
+});

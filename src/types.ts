@@ -40,6 +40,7 @@ export interface Progress {
   pts: Record<string, number>;       // points per day (class board)
   name?: string;
   lv?: Level;
+  badges: string[];                  // ids of earned badges (never removed)
   cls: string;                       // class code, '' when not in a class
   mid: string;                       // this kid's member id in the class
 }

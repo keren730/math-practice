@@ -2,7 +2,7 @@
 // device. Browsers only start audio after a tap; every sound here follows a tap, so that is fine.
 import { KEY } from '../config';
 
-export type Sound = 'correct' | 'wrong';
+export type Sound = 'correct' | 'wrong' | 'win';
 
 const MUTE_KEY = KEY + '-mute';
 const readMuted = () => { try { return localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; } };
@@ -38,7 +38,8 @@ function note(c: AudioContext, freq: number, at: number, dur: number, type: Osci
   osc.stop(at + dur + 0.02);
 }
 
-/** A bright two-note "ding" for a right answer; a soft, low "boop" (never a buzzer) for a wrong one. */
+/** A bright two-note "ding" for a right answer; a soft, low "boop" (never a buzzer) for a wrong one;
+ *  a rising fanfare when a practice ends well. */
 export function playSound(s: Sound) {
   if (muted) return;
   try {
@@ -47,6 +48,7 @@ export function playSound(s: Sound) {
     if (c.state === 'suspended') void c.resume();
     const t = c.currentTime;
     if (s === 'correct') { note(c, 784, t, 0.18, 'sine', 0.18); note(c, 1047, t + 0.09, 0.3, 'sine', 0.18); }
+    else if (s === 'win') [523, 659, 784, 1047].forEach((f, i) => note(c, f, t + i * 0.11, i === 3 ? 0.5 : 0.2, 'sine', 0.18));
     else { note(c, 262, t, 0.16, 'triangle', 0.1); note(c, 220, t + 0.1, 0.22, 'triangle', 0.1); }
   } catch { /* sound is a bonus: never break the app */ }
 }

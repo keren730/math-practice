@@ -7,6 +7,8 @@ import { useApp } from '../state/AppContext';
 import type { Progress, Topic } from '../types';
 import { BottomNav } from './BottomNav';
 import { Medal } from './Icons';
+import { BadgeShelf } from './home/BadgeShelf';
+import { TodayCard } from './home/TodayCard';
 
 // Average accuracy over the practised subtopics of a topic (0 when none were practised).
 function topicAccuracy(t: Topic, progress: Pick<Progress, 'a'>): number {
@@ -37,6 +39,7 @@ export function Home() {
     <div className="screen">
       <header className="appbar"><div className="who"><div className="hi">שלום {progress.name || 'חבר'}!</div></div></header>
       <div className="sbody">
+        <TodayCard />
         <ResumeBanner />
         <div className="tiles">
           {TOPICS.map((t, i) => (
@@ -54,6 +57,7 @@ export function Home() {
           <span className="mt"><b>מבדק מלא</b><small>{QM} שאלות מכל הנושאים, כמו במבדק האמיתי</small></span>
           <span className="gob" aria-hidden="true">←</span>
         </button>
+        <BadgeShelf />
       </div>
       <BottomNav current="menu" />
     </div>

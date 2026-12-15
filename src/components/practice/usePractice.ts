@@ -1,26 +1,34 @@
 // The flow of a practice: which question we are on, scoring, saving the unfinished run, finishing.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { playSound } from '../../lib/sound';
 import { clearRun, saveRun } from '../../storage';
 import { useApp } from '../../state/AppContext';
 import { freshSession, resumeSession, type Phase, type Session } from './session';
+import { summarize, type Summary } from './summary';
 
 export type How = 'first' | 'retry' | 'solution';   // right at once / right after a miss / solution shown
 
 const keep = (s: Session, ans: boolean) => saveRun({ ...s, ans, ts: Date.now() });   // so it can be resumed after leaving
 
 export function usePractice(id: string, resume?: boolean) {
-  const { level, answer, finishPractice, markHistory, go } = useApp();
+  const { progress, best, level, answer, finishPractice, markHistory, go } = useApp();
+  const now = useRef({ progress, best, level });       // the latest state, for finish() without changing its identity
+  useEffect(() => { now.current = { progress, best, level }; });
 
   const [start] = useState(() => (resume ? resumeSession() : null) ?? (() => { const s = freshSession(id, level); return s && { session: s, phase: 'ask' as Phase }; })());
   const [session, setSession] = useState<Session | null>(start && start.session);
   const [phase, setPhase] = useState<Phase>(start ? start.phase : 'ask');
   const [round, setRound] = useState(0);             // changes with every new set of questions, so a question card starts fresh
+  const [summary, setSummary] = useState<Summary | null>(null);
   const finished = useRef(false);
 
   // Finishing keeps the best score and the log (not for a retry of mistakes) and forgets the unfinished run.
   const finish = useCallback((s: Session) => {
     if (finished.current) return;
     finished.current = true;
+    const sm = summarize(now.current, s, Date.now());      // before the state changes
+    setSummary(sm);
+    if (sm.stars >= 2) playSound('win');
     if (!s.retry) finishPractice({ id: s.id, title: s.title, score: s.score, n: s.qs.length });
     clearRun();
     markHistory('result');
@@ -43,7 +51,7 @@ export function usePractice(id: string, resume?: boolean) {
   };
 
   return {
-    session, phase, round,
+    session, phase, round, summary,
     /** A wrong answer. It counts once per question, and only in a normal practice. */
     onMiss(first: boolean) {
       if (!session || !first) return;

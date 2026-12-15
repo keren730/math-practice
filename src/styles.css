@@ -1,4 +1,4 @@
-:root{--paper:#fbf8f0;--grid:#e1e8f3;--ink:#1b2b5e;--ink2:#56628a;--line:#c5cfe3;--red:#c23b2e;--hl:#ffe27a;--ok:#2d7a4b;--okbg:#eaf4ed;--bad:#b3342a;--badbg:#fcebe8}
+:root{--try:#a85a14;--trybg:#fff3e0;--paper:#fbf8f0;--grid:#e1e8f3;--ink:#1b2b5e;--ink2:#56628a;--line:#c5cfe3;--red:#c23b2e;--hl:#ffe27a;--ok:#2d7a4b;--okbg:#eaf4ed;--bad:#b3342a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{font-family:Assistant,"Segoe UI",Arial,sans-serif;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font-size:18px;line-height:1.5;text-align:right}
@@ -117,20 +117,19 @@ button{font-family:inherit;color:inherit}
 .opt{font-size:20px;font-weight:700;background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:14px 10px;cursor:pointer;color:var(--ink);min-height:62px;box-shadow:0 3px 0 var(--line)}
 .opt:hover:not(:disabled){background:#fff6cf}
 .opt.right{background:var(--okbg);border-color:var(--ok);box-shadow:0 3px 0 var(--ok)}
-.opt.wrong{background:var(--badbg);border-color:var(--bad);box-shadow:0 3px 0 var(--bad)}
+.opt.wrong{background:var(--trybg);border-color:var(--try);box-shadow:0 3px 0 var(--try)}
 .opt:disabled{cursor:default}
 .numrow{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
 .numrow input{font-family:inherit;font-size:26px;font-weight:800;width:200px;padding:6px 10px;border:0;border-bottom:3px solid var(--ink);border-radius:0;background:transparent;text-align:center;direction:ltr;color:var(--ink)}
 .numrow input:focus{outline:none;background:#fff6cf}
 .numrow input.shake{animation:shake .4s}
 .numrow input.right{border-color:var(--ok);background:var(--okbg)}
-.numrow input.wrong{border-color:var(--bad);background:var(--badbg)}
+.numrow input.wrong{border-color:var(--try);background:var(--trybg)}
 .unit{color:var(--ink2);font-weight:700;padding-bottom:8px}
 .fb{margin-top:18px;border-radius:4px;padding:14px 18px;background:#fff;animation:fade .25s}
 .fb.ok{border:1.5px solid var(--ok);background:var(--okbg)}
-.fb.bad{border:1.5px solid var(--bad);background:var(--badbg)}
 .fb h3{margin:0 0 6px;font-size:21px;display:flex;gap:8px;align-items:baseline}
-.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb.ok h3{color:var(--ok)}
 .fb h3 .mark{font-size:24px}
 .fb mark{background:var(--hl);color:var(--ink);padding:0 6px}
 .fb .why{color:#1d2438;font-size:17px;line-height:1.9}
@@ -198,3 +197,50 @@ button{font-family:inherit;color:inherit}
 .top .score{font-family:"Secular One",Assistant,Arial,sans-serif;font-size:18px;color:var(--ink);white-space:nowrap;animation:pop .4s}
 .iconbtn.snd{width:36px;height:36px;padding:0;display:grid;place-items:center}
 .iconbtn.snd svg{width:20px;height:20px}
+
+/* home: today panel and badges */
+.today{background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:12px 14px 14px;margin:0 0 14px;box-shadow:0 4px 0 var(--hl)}
+.tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.tstats div{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.tstats .ti{font-size:22px}
+.tstats b{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;font-size:28px;color:var(--red)}
+.tstats b.tiername{font-size:21px;padding-top:4px}
+.tstats small{color:var(--ink2);font-size:14px;font-weight:700}
+.goal{margin:10px 0 12px}
+.goaltxt{font-size:16px;font-weight:700;margin-bottom:4px}
+.goalbar{height:12px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
+.goalbar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.todaybtn{width:100%;display:grid;grid-template-columns:1fr auto;grid-template-areas:"s g" "t g";align-items:center;column-gap:10px;text-align:right;background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 16px;cursor:pointer;box-shadow:0 4px 0 #0c1537;transition:transform .08s}
+.todaybtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c1537}
+.todaybtn small{grid-area:s;color:var(--hl);font-size:14px;font-weight:800}
+.todaybtn b{grid-area:t;font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;font-size:21px;line-height:1.2}
+.todaybtn .gob{grid-area:g;font-size:26px;font-weight:800}
+.badges h3{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 8px}
+.badges h3 small{color:var(--ink2);font-size:14px;font-weight:700}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:8px 2px;border:1.5px dashed var(--line);border-radius:8px;color:var(--ink2);background:#fff}
+.badge .be{font-size:30px;filter:grayscale(1);opacity:.35}
+.badge b{font-size:13px;line-height:1.2;font-weight:700}
+.badge.on{border:1.5px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:0 3px 0 #d4a017}
+.badge.on .be{filter:none;opacity:1}
+.badge.on b{font-weight:800}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:520px){.bgrid{grid-template-columns:repeat(3,1fr)}}
+
+/* end of a practice: what I won, new badges, confetti */
+.wins{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.wins li{background:#fffdf3;border:1.5px solid var(--ink);border-radius:20px;padding:4px 14px;font-weight:800;font-size:17px;box-shadow:0 2px 0 #d4a017;animation:pop .45s backwards}
+.wins li:nth-child(2){animation-delay:.15s}.wins li:nth-child(3){animation-delay:.3s}
+.newbadge{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px auto 0;max-width:320px;padding:10px 16px;background:#fff6cf;border:2px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 #d4a017;animation:pop .5s .4s backwards}
+.newbadge .be{font-size:40px}
+.newbadge small{display:block;color:var(--red);font-weight:800;font-size:14px}
+.newbadge b{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;font-size:22px}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.confetti i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;animation:confetti linear forwards}
+@keyframes confetti{to{top:105%;margin-left:30px}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+
+/* a miss is "try again", not an error: warm amber instead of red */
+.fb.try{border:1.5px solid var(--try);background:var(--trybg)}
+.fb.try h3{color:var(--try)}
+.fb .hintline{margin:2px 0 8px;font-size:17px;line-height:1.7;background:#fff;border:1.5px dashed var(--try);border-radius:6px;padding:6px 10px}

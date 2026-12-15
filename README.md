@@ -38,18 +38,22 @@ src/
   state/                appState.ts (reducer: progress, best scores, level), useRouter.ts (history-based screens, invites),
                         useClassSync.ts (keeps this kid's board entry fresh), AppContext.tsx (puts them together: useApp())
   components/           one file per screen: Welcome, Home, Topic, Progress, Me
-    practice/           Practice (container), QuestionCard and Result (render only), usePractice and useQuestion (logic)
+    home/               TodayCard (streak, points, goal, recommended practice), BadgeShelf, useToday (logic)
+    practice/           Practice (container), QuestionCard, Result and Confetti (render only), usePractice and useQuestion (logic),
+                        summary.ts (what a finished practice earned: points, streak, new best, new badges),
+                        feedback.ts (miss messages and the hint, which never gives the answer away)
     class/              ClassTab (render only), useJoinClass, useRanking, useBoard, useCopy (logic)
-  lib/                  random, format, markup (fractions, equations)
+  lib/                  random, format, markup (fractions, equations); sound.ts (Web Audio effects + mute setting)
   questions/            generators per topic (decimal, arithmetic, fractions, geometry),
                         topics.ts (the curriculum and workbook pages), index.ts (registry, question sets),
                         session.ts (build a practice from an id)
-  model/                pure logic: stats.ts (progress per subtopic, streaks), classboard.ts (class codes, ranking)
+  model/                pure logic: stats.ts (progress per subtopic, streaks), classboard.ts (class codes, ranking),
+                        recommend.ts (what to practise next, daily goal), badges.ts (earned once, kept)
   test/                 test helpers: renderApp, an in-memory fake Firestore
 ```
 
 Rules of thumb:
-- `lib/`, `questions/` and `model/` are pure (no DOM, no storage) and easy to test. Generators take the level as an argument.
+- `questions/` and `model/` (and `lib/` except `sound.ts`) are pure (no DOM, no storage) and easy to test. Generators take the level as an argument.
 - Question text, explanations and figures are HTML produced by the generators and rendered with `<Html>`.
   Anything a kid types is rendered as normal JSX text, which React escapes.
 - Logic lives in hooks, components only render: a component calls its hook (`usePractice`, `useQuestion`, `useJoinClass`, `useRanking`) and returns JSX.
@@ -65,6 +69,6 @@ Rules of thumb:
 
 ## Where data lives
 
-- **On the device (localStorage):** name, level, answers per subtopic, practice log, best scores, an unfinished practice.
+- **On the device (localStorage):** name, level, answers per subtopic, practice log, best scores, earned badges, the sound on/off setting, an unfinished practice.
   The keys did not change in the move to React, so progress saved earlier is still there.
 - **In the cloud (only if the kid joins a class):** a nickname and weekly numbers (points, accuracy, streak) under `classes/<class code>/members/<member id>`. The class code is the shared secret.
