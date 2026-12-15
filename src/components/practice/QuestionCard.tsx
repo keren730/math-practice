@@ -1,17 +1,18 @@
 import type { Question } from '../../types';
 import { Html } from '../Html';
+import { SoundToggle } from '../SoundToggle';
 import type { How } from './usePractice';
 import { useQuestion } from './useQuestion';
 
 interface Props {
-  q: Question; index: number; n: number; title: string;
+  q: Question; index: number; n: number; title: string; score: number;
   onExit(): void;
   onMiss(first: boolean): void;
   onDone(how: How): void;
   onNext(): void;
 }
 
-export function QuestionCard({ q, index, n, title, onExit, onMiss, onDone, onNext }: Props) {
+export function QuestionCard({ q, index, n, title, score, onExit, onMiss, onDone, onNext }: Props) {
   const [c, { input, feedback, nextBtn }] = useQuestion(q, onMiss, onDone);
   return (
     <div className="screen s-quiz">
@@ -21,9 +22,12 @@ export function QuestionCard({ q, index, n, title, onExit, onMiss, onDone, onNex
           {Array.from({ length: n }, (_, k) => <i key={k} className={k < index ? 'on' : k === index ? 'cur' : ''} />)}
         </div>
         <span className="cnt">{index + 1} מתוך {n}</span>
+        <span key={score} className="score" aria-label={`${score} תשובות נכונות`}>★ {score}</span>
+        <SoundToggle />
       </div>
       <div className="sbody">
         <div className="card">
+          {c.how === 'first' && <span className="plus" aria-hidden="true">+{c.points}</span>}
           <div className="qhead"><span className="qn">{index + 1}</span><span>{title}</span></div>
           {q.svg && <Html className="figwrap" html={q.svg} />}
           <Html className="qtext" html={q.q} />

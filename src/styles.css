@@ -187,3 +187,14 @@ button{font-family:inherit;color:inherit}
 @media(max-width:520px){h1{font-size:30px}.qtext{font-size:20px}.card{padding:16px}.stats{grid-template-columns:repeat(2,1fr);row-gap:12px}.prow{grid-template-columns:1fr 70px 40px;row-gap:2px}.prow .pn{grid-column:1/-1}.prow .ps{grid-column:1/-1;margin-top:-2px}.pv{width:100%;table-layout:fixed}.pv th{font-size:10px;min-width:0;padding:3px 1px;line-height:1.15}.pv td{font-size:clamp(16px,6.2vw,22px);min-width:0;height:44px;padding:0}.chip b{font-size:15px}}
 @media(max-height:640px){.mascot{width:64px}.wbody{gap:8px}.wbody h1{font-size:26px}.tile{min-height:112px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* rewards: a pop when something good happens, a +points flyout, the running score, the sound button */
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes plusrise{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.2)}100%{opacity:0;transform:translateY(-30px) scale(1)}}
+.fb.ok{animation:fade .25s,pop .4s}
+.opt.right,.numrow input.right{animation:pop .4s}
+.card{position:relative}
+.plus{position:absolute;top:12px;left:16px;direction:ltr;unicode-bidi:isolate;font-family:"Secular One",Assistant,Arial,sans-serif;font-size:28px;color:var(--ok);pointer-events:none;animation:plusrise 1.1s ease-out forwards}
+.top .score{font-family:"Secular One",Assistant,Arial,sans-serif;font-size:18px;color:var(--ink);white-space:nowrap;animation:pop .4s}
+.iconbtn.snd{width:36px;height:36px;padding:0;display:grid;place-items:center}
+.iconbtn.snd svg{width:20px;height:20px}

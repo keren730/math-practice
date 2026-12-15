@@ -5,6 +5,20 @@ Topics, a full 40-question test, progress, and an optional class board (Firestor
 React 19 + TypeScript + Vite, deployed to GitHub Pages at `/math-practice/` by `.github/workflows/deploy.yml` on every push to `main`.
 `README.md` has the longer version.
 
+## Users
+
+4th graders (age 9-10): the owner's daughter and her classmates, on phones and tablets, in Hebrew (RTL).
+They practise before tests and as routine during the school year, alone and often in a hurry.
+They use it at home, never in class, so sound is welcome (keep a mute toggle, and respect the device's silent mode).
+Nobody forces them to use it: if it feels like a worksheet they will stop. Decide every change for them:
+
+- **Clear in 3 seconds:** one obvious next action per screen, short Hebrew, no jargon, big tap targets (44px+).
+- **Effort is rewarded, mistakes are safe:** celebrate success and trying again; a wrong answer is never shaming.
+- **Short sessions:** a practice is 12 questions (about 5 minutes); stopping and resuming must be easy.
+- **A reason to come back:** streaks, weekly class points and visible progress, with no pressure or dark patterns.
+- **Safe:** a nickname and weekly numbers only; no real names, chat or free-text sharing.
+- **Workbook-true:** level 1 stays within the *שבילים פלוס 10* workbook; level 2 is a manageable challenge.
+
 ## Commands
 
 ```bash

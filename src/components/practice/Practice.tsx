@@ -14,7 +14,7 @@ export function Practice({ id, resume }: { id: string; resume?: boolean }) {
     return <Result s={s} name={progress.name} onRetryMistakes={p.retryMistakes} onAgain={p.again} onHome={p.home} />;
   }
   return (
-    <QuestionCard key={p.round + ':' + s.i} q={s.qs[s.i]} index={s.i} n={s.qs.length} title={s.title}
+    <QuestionCard key={p.round + ':' + s.i} q={s.qs[s.i]} index={s.i} n={s.qs.length} title={s.title} score={s.score}
       onExit={back} onMiss={p.onMiss} onDone={p.onDone} onNext={p.next} />
   );
 }

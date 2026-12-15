@@ -2,12 +2,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { fmt } from '../../lib/format';
 import { pick } from '../../lib/random';
+import { playSound } from '../../lib/sound';
+import { useApp } from '../../state/AppContext';
 import type { Question } from '../../types';
 import type { How } from './usePractice';
 
 const PRAISE = ['כל הכבוד!', 'נכון מאוד!', 'מעולה!', 'יפה מאוד!'];
 
 export function useQuestion(q: Question, onMiss: (first: boolean) => void, onDone: (how: How) => void) {
+  const { level } = useApp();
   const [value, setValue] = useState('');
   const [flash, setFlash] = useState(false);          // a wrong typed answer: red + shake for a moment
   const [tried, setTried] = useState<number[]>([]);   // wrong options already pressed
@@ -26,8 +29,13 @@ export function useQuestion(q: Question, onMiss: (first: boolean) => void, onDon
   useEffect(() => { if (done) nextBtn.current?.focus({ preventScroll: true }); }, [done]);   // Enter goes to the next question
   useEffect(() => { if (tries > 0 || done) feedback.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [tries, done]);
 
-  const solved = (h: How) => { setHow(h); onDone(h); };
+  const solved = (h: How) => {
+    if (h !== 'solution') playSound('correct');
+    setHow(h);
+    onDone(h);
+  };
   const miss = () => {                                // wrong: try again until it is right
+    playSound('wrong');
     setTries(t => t + 1);
     onMiss(!missed.current);
     missed.current = true;
@@ -42,6 +50,7 @@ export function useQuestion(q: Question, onMiss: (first: boolean) => void, onDon
 
   const api = {
     value, setValue, flash, tried, tries, how, done, praise, correct,
+    points: level === 2 ? 2 : 1,                      // what a first-try answer is worth (same as the class board)
     check() {
       if (done || q.type !== 'num') return;
       const raw = value.replace(/[,\s]/g, '');

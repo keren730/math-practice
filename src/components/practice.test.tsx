@@ -10,11 +10,15 @@ vi.mock('../questions/session', async orig => {
 });
 import { questionsFor } from '../questions/session';
 
+vi.mock('../lib/sound', async orig => ({ ...(await orig<typeof import('../lib/sound')>()), playSound: vi.fn() }));
+import { playSound } from '../lib/sound';
+
 const q = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const qa = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
 const nextBtn = () => screen.queryByRole('button', { name: /השאלה הבאה|לסיום/ });
 
 beforeEach(() => {
+  vi.mocked(playSound).mockClear();
   const a = { ...num('3 + 4 = ?', 7, 'שבע'), sub: 'place' };
   const b = { ...mc('איזה גדול?', '9', ['1', '2', '3'], 'תשעה', { fixed: true }), sub: 'place' };
   vi.mocked(questionsFor).mockReturnValue([a, b]);
@@ -85,4 +89,47 @@ test('the solution can be shown after two misses and the answer is not scored', 
   await user.click(await screen.findByRole('button', { name: 'הראו לי את הפתרון' }));
   expect(screen.getByText(/הפתרון:/)).toBeTruthy();
   expect(stats().a.place).toMatchObject({ t: 1, c: 0 });   // one miss, counted once
+});
+
+test('success is rewarded at once: ding, +1 and the running score; a retry earns no points', async () => {
+  const { user } = renderApp();
+  await start(user);
+  expect(q('.score')).toHaveTextContent('★ 0');
+
+  await typeAnswer(user, '5');                       // wrong: a soft boop, no shaming
+  expect(playSound).toHaveBeenLastCalledWith('wrong');
+  await waitFor(() => expect(q('.numrow input')).toHaveValue(''));
+  await typeAnswer(user, '7');                       // right, but on the second try
+  expect(playSound).toHaveBeenLastCalledWith('correct');
+  expect(q('.plus')).toBeNull();                     // no points for a retry
+  expect(q('.score')).toHaveTextContent('★ 0');
+  await user.click(nextBtn()!);
+
+  await user.click(screen.getByRole('button', { name: '9' }));      // right at once
+  expect(playSound).toHaveBeenLastCalledWith('correct');
+  expect(q('.plus')).toHaveTextContent('+1');
+  expect(q('.score')).toHaveTextContent('★ 1');
+});
+
+test('showing the solution plays no success sound', async () => {
+  const { user } = renderApp();
+  await start(user);
+  for (const v of ['1', '2']) { await typeAnswer(user, v); await waitFor(() => expect(q('.numrow input')).toHaveValue('')); }
+  vi.mocked(playSound).mockClear();
+  await user.click(await screen.findByRole('button', { name: 'הראו לי את הפתרון' }));
+  expect(playSound).not.toHaveBeenCalled();
+});
+
+test('sounds can be muted from the practice bar and from the Me screen, and it is remembered', async () => {
+  const { user } = renderApp();
+  await start(user);
+  await user.click(screen.getByRole('button', { name: 'להשתיק צלילים' }));
+  expect(screen.getByRole('button', { name: 'להפעיל צלילים' })).toBeTruthy();
+  expect(localStorage.getItem('mivdak-d4-v1-mute')).toBe('1');
+  await user.click(screen.getByRole('button', { name: 'יציאה מהתרגול' }));
+  await waitFor(() => expect(q('.subs')).toBeTruthy());
+  await user.click(screen.getByRole('button', { name: 'אני' }));
+  expect(screen.getByRole('button', { name: 'כבויים' })).toHaveClass('on');
+  await user.click(screen.getByRole('button', { name: 'פועלים' }));
+  expect(localStorage.getItem('mivdak-d4-v1-mute')).toBe('0');
 });

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { cleanName } from '../lib/format';
 import { useApp } from '../state/AppContext';
+import { useMuted } from '../state/useMuted';
 import { BottomNav } from './BottomNav';
 
 export function Me() {
   const { progress, level, setName, setLevel, resetProgress } = useApp();
   const [name, setNameInput] = useState(progress.name || '');
   const [saved, setSaved] = useState(false);
+  const [muted, setMuted] = useMuted();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -39,6 +41,13 @@ export function Me() {
             <button className={level === 2 ? 'on' : ''} onClick={() => setLevel(2)}>אתגר</button>
           </div>
           <small className="hint">{level === 1 ? 'ברמה של התרגילים בחוברת' : 'קצת יותר קשה מהחוברת'}</small>
+        </div>
+        <div className="field">
+          <label>צלילים</label>
+          <div className="seg" role="group" aria-label="צלילים">
+            <button className={!muted ? 'on' : ''} onClick={() => setMuted(false)}>פועלים</button>
+            <button className={muted ? 'on' : ''} onClick={() => setMuted(true)}>כבויים</button>
+          </div>
         </div>
         <p className="pnote">
           ההתקדמות נשמרת במכשיר הזה, בדפדפן הזה.<br />
