@@ -25,6 +25,8 @@ export interface AppApi {
   setLevel(level: Level): void;
   /** One answered question: stats, day count and weekly points. */
   answer(sub: string | undefined, ok: boolean): void;
+  /** One answer to a multiplication fact (first try = ok): moves it between boxes. */
+  answerFact(a: number, b: number, ok: boolean): void;
   /** A finished practice: log it and keep the best score. */
   finishPractice(e: { id: string; title: string; score: number; n: number }): void;
   resetProgress(): void;
@@ -53,6 +55,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setName = useCallback((name: string) => dispatch({ type: 'setName', name }), []);
   const setLevel = useCallback((l: Level) => dispatch({ type: 'setLevel', level: l }), []);
   const answer = useCallback((sub: string | undefined, ok: boolean) => dispatch({ type: 'answer', sub, ok, now: new Date() }), []);
+  const answerFact = useCallback((a: number, b: number, ok: boolean) => dispatch({ type: 'fact', a, b, ok, now: new Date() }), []);
   const finishPractice = useCallback((e: { id: string; title: string; score: number; n: number }) => dispatch({ type: 'finish', ...e, now: Date.now() }), []);
   const resetProgress = useCallback(() => { clearSaved(); dispatch({ type: 'reset' }); }, []);
 
@@ -71,8 +74,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [progress.cls, progress.mid, removeFromClass]);
 
   const api = useMemo<AppApi>(() => ({
-    progress, best, level, ...router, setName, setLevel, answer, finishPractice, resetProgress, enterClass, leaveClass,
-  }), [progress, best, level, router, setName, setLevel, answer, finishPractice, resetProgress, enterClass, leaveClass]);
+    progress, best, level, ...router, setName, setLevel, answer, answerFact, finishPractice, resetProgress, enterClass, leaveClass,
+  }), [progress, best, level, router, setName, setLevel, answer, answerFact, finishPractice, resetProgress, enterClass, leaveClass]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

@@ -5,6 +5,7 @@ import { inviteFrom } from '../model/classboard';
 
 export type Route =
   | { s: 'welcome' | 'menu' | 'progress' | 'me' | 'class' }
+  | { s: 'times'; table?: number }
   | { s: 'topic'; id: string }
   | { s: 'quiz'; id: string; resume?: boolean };
 type HistoryMode = 'push' | 'replace';

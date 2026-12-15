@@ -6,7 +6,7 @@ import type { Best, Level, LogEntry, Progress, Run } from './types';
 
 const SK = KEY + '-stats', RK = KEY + '-run', LK = KEY + '-lv';
 
-export const emptyProgress = (): Progress => ({ a: {}, log: [], days: {}, pts: {}, badges: [], cls: '', mid: '' });
+export const emptyProgress = (): Progress => ({ a: {}, log: [], days: {}, pts: {}, badges: [], times: {}, cls: '', mid: '' });
 
 const read = <T>(key: string): T | null => {
   try { return JSON.parse(localStorage.getItem(key) || 'null') as T | null; } catch { return null; }
@@ -16,7 +16,7 @@ const write = (key: string, v: unknown) => { try { localStorage.setItem(key, JSO
 export function loadProgress(): Progress {
   const x = read<Partial<Progress>>(SK);
   if (!x || !x.a) return emptyProgress();
-  return { a: x.a, log: x.log || [], days: x.days || {}, pts: x.pts || {}, badges: x.badges || [], name: x.name, lv: x.lv, cls: x.cls || '', mid: x.mid || '' };
+  return { a: x.a, log: x.log || [], days: x.days || {}, pts: x.pts || {}, badges: x.badges || [], times: x.times || {}, name: x.name, lv: x.lv, cls: x.cls || '', mid: x.mid || '' };
 }
 export const saveProgress = (p: Progress) => write(SK, p);
 

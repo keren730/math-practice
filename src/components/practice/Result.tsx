@@ -39,7 +39,7 @@ export function Result({ s, summary, name, onRetryMistakes, onAgain, onHome }: P
           <div className="actions">
             <button className="btn big" onClick={onAgain}>סבב חדש</button>
             {s.wrong.length > 0 && <button className="btn big alt" onClick={onRetryMistakes}>לתרגל שוב את הטעויות ({s.wrong.length})</button>}
-            <button className="btn big alt" onClick={onHome}>לתפריט</button>
+            <button className="btn big alt" onClick={onHome}>{s.id.startsWith('times') ? 'לתמונה שלי' : 'לתפריט'}</button>
           </div>
           {s.wrong.length > 0 && (
             <div className="wronglist">

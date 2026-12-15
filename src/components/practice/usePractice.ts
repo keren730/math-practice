@@ -12,11 +12,11 @@ export type How = 'first' | 'retry' | 'solution';   // right at once / right aft
 const keep = (s: Session, ans: boolean) => saveRun({ ...s, ans, ts: Date.now() });   // so it can be resumed after leaving
 
 export function usePractice(id: string, resume?: boolean) {
-  const { progress, best, level, answer, finishPractice, markHistory, go } = useApp();
+  const { progress, best, level, answer, answerFact, finishPractice, markHistory, go } = useApp();
   const now = useRef({ progress, best, level });       // the latest state, for finish() without changing its identity
   useEffect(() => { now.current = { progress, best, level }; });
 
-  const [start] = useState(() => (resume ? resumeSession() : null) ?? (() => { const s = freshSession(id, level); return s && { session: s, phase: 'ask' as Phase }; })());
+  const [start] = useState(() => (resume ? resumeSession() : null) ?? (() => { const s = freshSession(id, level, progress.times); return s && { session: s, phase: 'ask' as Phase }; })());
   const [session, setSession] = useState<Session | null>(start && start.session);
   const [phase, setPhase] = useState<Phase>(start ? start.phase : 'ask');
   const [round, setRound] = useState(0);             // changes with every new set of questions, so a question card starts fresh
@@ -59,7 +59,7 @@ export function usePractice(id: string, resume?: boolean) {
       const q = session.qs[session.i];
       if (q.twin) return;                                                       // a "your turn" question is never counted
       setSession({ ...session, wrong: [...session.wrong, q] });
-      if (!session.retry) answer(q.sub, false);
+      if (!session.retry) { answer(q.sub, false); if (q.fact) answerFact(q.fact[0], q.fact[1], false); }
     },
     /** A question ended. A point only for success on the first try. After a shown solution comes a twin: praise only. */
     onDone(how: How) {
@@ -74,7 +74,7 @@ export function usePractice(id: string, resume?: boolean) {
       if (how === 'first') {
         next = { ...next, score: next.score + 1 };
         setSession(next);
-        if (!session.retry) answer(session.qs[session.i].sub, true);
+        if (!session.retry) { answer(cur.sub, true); if (cur.fact) answerFact(cur.fact[0], cur.fact[1], true); }
       }
       keep(next, true);
     },
@@ -84,7 +84,7 @@ export function usePractice(id: string, resume?: boolean) {
       else finish(session);
     },
     retryMistakes() { if (session) begin({ ...session, qs: session.wrong, i: 0, score: 0, wrong: [], retry: true }); },
-    again() { if (session) { const s = freshSession(session.id, level); if (s) begin(s); } },
-    home() { go({ s: 'menu' }, 'replace'); },
+    again() { if (session) { const s = freshSession(session.id, level, progress.times); if (s) begin(s); } },
+    home() { go({ s: session?.id.startsWith('times') ? 'times' : 'menu' }, 'replace'); },
   };
 }

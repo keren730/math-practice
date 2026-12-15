@@ -39,17 +39,22 @@ src/
                         useClassSync.ts (keeps this kid's board entry fresh), AppContext.tsx (puts them together: useApp())
   components/           one file per screen: Welcome, Home, Topic, Progress, Me
     home/               TodayCard (streak, points, goal, recommended practice), BadgeShelf, useToday (logic)
+    times/              multiplication-table mode: TimesScreen (the trail), TimesPicture (the mascot picture that appears as facts are
+                        learned), TimesStation (a table's trick, the 10×10 table with its row highlighted, counting along with notes, play button),
+                        MultiplicationTable, useTimes, useStation
     practice/           Practice (container), QuestionCard, Result and Confetti (render only), usePractice and useQuestion (logic),
                         summary.ts (what a finished practice earned: points, streak, new best, new badges),
                         feedback.ts (miss messages and the hint ladder, which never gives the answer away),
                         session.ts (practice state; twins are not counted: regularCount, position, canTwin)
     class/              ClassTab (render only), useJoinClass, useRanking, useBoard, useCopy (logic)
-  lib/                  random, format, markup (fractions, equations); sound.ts (Web Audio effects + mute setting)
+  lib/                  random, format, markup (fractions, equations); sound.ts (Web Audio effects, counting notes + mute setting)
   questions/            generators per topic (decimal, arithmetic, fractions, geometry),
                         topics.ts (the curriculum and workbook pages), index.ts (registry, question sets),
-                        session.ts (build a practice from an id; twinOf: a "your turn" question after a shown solution)
+                        session.ts (build a practice from an id; twinOf: a "your turn" question after a shown solution),
+                        times.ts (multiplication facts as questions: direct and missing number, the trick for each table)
   model/                pure logic: stats.ts (progress per subtopic, streaks), classboard.ts (class codes, ranking),
-                        recommend.ts (what to practise next, daily goal), badges.ts (earned once, kept)
+                        recommend.ts (what to practise next, daily goal), badges.ts (earned once, kept),
+                        times.ts (the 55 multiplication facts: boxes 0-4, due days, which facts are "hers", picking a round)
   test/                 test helpers: renderApp, an in-memory fake Firestore
 ```
 
@@ -70,6 +75,6 @@ Rules of thumb:
 
 ## Where data lives
 
-- **On the device (localStorage):** name, level, answers per subtopic, practice log, best scores, earned badges, the sound on/off setting, an unfinished practice.
+- **On the device (localStorage):** name, level, answers per subtopic, practice log, best scores, earned badges, multiplication facts (box and due day per fact), the sound on/off setting, an unfinished practice.
   The keys did not change in the move to React, so progress saved earlier is still there.
 - **In the cloud (only if the kid joins a class):** a nickname and weekly numbers (points, accuracy, streak) under `classes/<class code>/members/<member id>`. The class code is the shared secret.

@@ -1,6 +1,7 @@
 // The saved state of the app as a pure reducer: progress, best scores and level.
 // No storage, no timers, no randomness in here, so every change is easy to test.
 import { awardBadges } from '../model/badges';
+import { recordFact } from '../model/times';
 import { addLog, emptyProgress, loadBest, loadLevel, loadProgress, recordAnswer } from '../storage';
 import type { Best, Level, Progress } from '../types';
 
@@ -13,6 +14,7 @@ export type Action =
   | { type: 'setName'; name: string }
   | { type: 'setLevel'; level: Level }
   | { type: 'answer'; sub: string | undefined; ok: boolean; now: Date }
+  | { type: 'fact'; a: number; b: number; ok: boolean; now: Date }
   | { type: 'finish'; id: string; title: string; score: number; n: number; now: number }
   | { type: 'reset' }
   | { type: 'joinClass'; cls: string; mid: string; nick: string }
@@ -27,6 +29,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, level: action.level, progress: { ...progress, lv: action.level } };
     case 'answer':
       return { ...state, progress: awardBadges(recordAnswer(progress, action.sub, action.ok, level, action.now), action.now) };
+    case 'fact':                                      // one answer to a multiplication fact (first try = ok)
+      return { ...state, progress: { ...progress, times: recordFact(progress.times, action.a, action.b, action.ok, action.now) } };
     case 'finish': {                                  // keep the best score (per level) and log the practice
       const pct = Math.round(action.score / action.n * 100), key = action.id + (level === 2 ? '_h' : '');
       return {

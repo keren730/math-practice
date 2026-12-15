@@ -10,6 +10,7 @@ import { BottomNav } from './BottomNav';
 import { Medal } from './Icons';
 import { BadgeShelf } from './home/BadgeShelf';
 import { TodayCard } from './home/TodayCard';
+import { totalPainted, FACTS } from '../model/times';
 
 // Average accuracy over the practised subtopics of a topic (0 when none were practised).
 function topicAccuracy(t: Topic, progress: Pick<Progress, 'a'>): number {
@@ -43,6 +44,10 @@ export function Home() {
       <div className="sbody">
         <TodayCard />
         <ResumeBanner />
+        <button className="timesbtn" onClick={() => go({ s: 'times' }, 'push')}>
+          <span className="tt"><b>טבלת הכפל</b><small>{totalPainted(progress.times)} מתוך {FACTS.length} עובדות כבר שלי</small></span>
+          <span className="gob" aria-hidden="true">←</span>
+        </button>
         <div className="tiles">
           {TOPICS.map((t, i) => (
             <button key={t.id} className="tile" onClick={() => go({ s: 'topic', id: t.id }, 'push')}

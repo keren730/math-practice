@@ -38,6 +38,20 @@ function note(c: AudioContext, freq: number, at: number, dur: number, type: Osci
   osc.stop(at + dur + 0.02);
 }
 
+// Counting along in a table: each step is one note higher (a pentatonic scale, so it always sounds pleasant).
+const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+
+/** The note for step i (0 to 9) of counting along. */
+export function playNote(i: number) {
+  if (muted) return;
+  try {
+    const c = audio();
+    if (!c) return;
+    if (c.state === 'suspended') void c.resume();
+    note(c, SCALE[Math.max(0, Math.min(SCALE.length - 1, i))], c.currentTime, 0.35, 'sine', 0.16);
+  } catch { /* sound is a bonus: never break the app */ }
+}
+
 /** A bright two-note "ding" for a right answer; a soft, low "boop" (never a buzzer) for a wrong one;
  *  a rising fanfare when a practice ends well. */
 export function playSound(s: Sound) {

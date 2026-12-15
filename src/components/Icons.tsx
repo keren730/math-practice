@@ -23,9 +23,10 @@ export const SpeakerOff = () => (
   <svg viewBox="0 0 24 24" {...line} strokeWidth={2} aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
 );
 
-export function Mascot() {
+/** The pencil's drawing in a 120 x 160 box, so other pictures can place it. */
+export function MascotArt() {
   return (
-    <svg className="mascot" viewBox="0 0 120 160" aria-hidden="true">
+    <>
       <rect x="40" y="8" width="40" height="20" rx="9" fill="#f28b9b" />
       <rect x="40" y="26" width="40" height="9" fill="#c5ccdf" />
       <rect x="40" y="35" width="40" height="76" fill="#ffd24a" />
@@ -37,6 +38,14 @@ export function Mascot() {
       <circle cx="53.6" cy="60.4" r="1.4" fill="#fff" /><circle cx="69.6" cy="60.4" r="1.4" fill="#fff" />
       <circle cx="47" cy="74" r="4" fill="#ff9aa8" opacity=".75" /><circle cx="73" cy="74" r="4" fill="#ff9aa8" opacity=".75" />
       <path d="M52 76q8 10 16 0" stroke="#1b2b5e" strokeWidth="3" fill="none" strokeLinecap="round" />
+    </>
+  );
+}
+
+export function Mascot() {
+  return (
+    <svg className="mascot" viewBox="0 0 120 160" aria-hidden="true">
+      <MascotArt />
     </svg>
   );
 }

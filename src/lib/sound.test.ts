@@ -33,6 +33,19 @@ test('finishing well plays a rising fanfare', async () => {
   expect([...f].sort((a, b) => a - b)).toEqual(f);                       // each note higher than the last
 });
 
+test('counting along plays one note per step, each higher than the last, and respects mute', async () => {
+  const { playNote, setMuted } = await import('./sound');
+  const before = notes.length;
+  for (let i = 0; i < 10; i++) playNote(i);
+  const f = notes.slice(before).map(n => n.freq);
+  expect(f).toHaveLength(10);
+  expect([...f].sort((x, y) => x - y)).toEqual(f);
+  setMuted(true);
+  playNote(3);
+  expect(notes.length).toBe(before + 10);
+  setMuted(false);
+});
+
 test('muting silences everything and is remembered on the device', async () => {
   const { playSound, setMuted, isMuted } = await import('./sound');
   setMuted(true);

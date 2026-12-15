@@ -13,6 +13,7 @@ export interface NumQuestion {
   sub?: string;              // which subtopic produced it (set by subGens)
   gen?: number;              // which of the subtopic's generators produced it (set by subGens)
   twin?: boolean;            // a "your turn" question after a shown solution: praise only, never counted
+  fact?: [number, number];   // a multiplication-table question: which fact it practises (model/times.ts)
 }
 
 interface McOption { h: string; ok: boolean }
@@ -26,6 +27,7 @@ export interface McQuestion {
   sub?: string;
   gen?: number;
   twin?: boolean;
+  fact?: [number, number];
 }
 
 export type Question = NumQuestion | McQuestion;
@@ -45,6 +47,7 @@ export interface Progress {
   name?: string;
   lv?: Level;
   badges: string[];                  // ids of earned badges (never removed)
+  times: Record<string, { b: number; d: number }>;   // multiplication facts: box 0-4 and the day it is due (model/times.ts)
   cls: string;                       // class code, '' when not in a class
   mid: string;                       // this kid's member id in the class
 }

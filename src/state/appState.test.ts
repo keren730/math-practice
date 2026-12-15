@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { reducer, type AppState } from './appState';
+import { initialState, reducer, type AppState } from './appState';
 import { emptyProgress } from '../storage';
 
 const base = (): AppState => ({ progress: emptyProgress(), best: {}, level: 1 });
@@ -45,4 +45,18 @@ test('badges are earned as a side effect of answering and finishing, and reset c
   expect(s.progress.badges).toEqual(expect.arrayContaining(['first', 'perfect']));
   s = reducer(s, { type: 'reset' });
   expect(s.progress.badges).toEqual([]);
+});
+
+test('answering a multiplication fact moves it between boxes, saved with the progress, and reset forgets it', () => {
+  let s = reducer(base(), { type: 'fact', a: 7, b: 4, ok: true, now });
+  s = reducer(s, { type: 'fact', a: 4, b: 7, ok: true, now });
+  expect(s.progress.times['4x7'].b).toBe(2);
+  s = reducer(s, { type: 'fact', a: 4, b: 7, ok: false, now });
+  expect(s.progress.times['4x7'].b).toBe(1);
+  expect(reducer(s, { type: 'reset' }).progress.times).toEqual({});
+});
+
+test('progress saved before the multiplication table existed still loads', () => {
+  localStorage.setItem('mivdak-d4-v1-stats', JSON.stringify({ a: { place: { c: 1, t: 1, r: '1' } }, name: 'דנה' }));
+  expect(initialState().progress.times).toEqual({});
 });

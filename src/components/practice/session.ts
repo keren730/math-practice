@@ -1,5 +1,6 @@
 // The state of a practice in progress, and how one starts (fresh, or resumed from a saved run).
 import { practiceInfo, questionsFor } from '../../questions/session';
+import type { Times } from '../../model/times';
 import { loadRun } from '../../storage';
 import type { Level, Run } from '../../types';
 
@@ -7,9 +8,9 @@ export type Session = Omit<Run, 'ans' | 'ts'>;
 export type Phase = 'ask' | 'result';
 
 /** A fresh practice for an id, or null if the id is unknown. */
-export function freshSession(id: string, level: Level): Session | null {
+export function freshSession(id: string, level: Level, times: Times = {}): Session | null {
   const info = practiceInfo(id);
-  return info ? { title: info.title, id, exact: info.exact, qs: questionsFor(id, level), i: 0, score: 0, wrong: [] } : null;
+  return info ? { title: info.title, id, exact: info.exact, qs: questionsFor(id, level, times), i: 0, score: 0, wrong: [] } : null;
 }
 
 /** Where to continue: after an answered question, the next one (or the results if it was the last). */

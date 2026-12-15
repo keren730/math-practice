@@ -38,12 +38,14 @@ Run a single test file: `npx vitest run src/state/appState.test.ts`.
 src/
   state/        appState.ts (pure reducer: progress, best scores, level), useRouter.ts (history-based screens,
                 invites), useClassSync.ts, AppContext.tsx (combines them; components call useApp())
-  components/   one file per screen; practice/, class/ and home/ have render-only components and their hooks
+  components/   one file per screen; practice/, class/, home/ and times/ have render-only components and their hooks
                 (practice/summary.ts and feedback.ts are pure: what a finished practice earned; miss messages and the hint ladder)
-  questions/    question generators per topic, topics.ts (curriculum + workbook pages), session.ts (also twinOf:
+  questions/    question generators per topic, topics.ts (curriculum + workbook pages), times.ts (multiplication facts as
+                questions + the trick per table; practice ids `times` and `times:7`), session.ts (also twinOf:
                 a "your turn" question after a shown solution; twins are never counted or scored)
   model/        pure logic: stats.ts (per-subtopic status, streaks), classboard.ts (codes, ranking, ranks),
-                recommend.ts (next practice, daily goal), badges.ts (earned once, kept in the progress)
+                recommend.ts (next practice, daily goal), badges.ts (earned once, kept in the progress),
+                times.ts (multiplication facts: boxes, due days, picking a round; saved in the progress as `times`)
   lib/          random, format, markup (fractions/equations as HTML), sound.ts (Web Audio effects, mute setting)
   storage.ts    localStorage (keys start with `mivdak-d4-v1`, do not rename: it would wipe saved progress)
   cloud.ts      Firestore behind a small CloudDriver; tests inject a fake (src/test/fakeCloud.ts)
