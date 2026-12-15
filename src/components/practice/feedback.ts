@@ -1,9 +1,9 @@
-// Words for a miss: an encouraging line that changes with every try, and a hint after the second miss.
-// Pure. The hint is the first step of the explanation, but only when that step does not give the answer away.
+// Words for a miss: an encouraging line that changes with every try, and a ladder of hints the kid can ask for.
+// Pure. A hint never gives the answer away: the ladder uses the first steps of the explanation only when they are safe.
 import type { Question } from '../../types';
 
 const MISS = ['לא בדיוק. נסו שוב!', 'עוד ניסיון, אתם יכולים!', 'טעויות הן חלק מהלמידה. נסו שוב!'];
-const NUDGE = ['קראו את השאלה שוב לאט, מילה אחרי מילה.', 'נסו לפתור על דף ואז לבדוק.', 'אפשר להתחיל משלב קטן אחד.'];
+export const NUDGE = ['קראו את השאלה שוב לאט, מילה אחרי מילה.', 'נסו לפתור על דף ואז לבדוק.', 'אפשר להתחיל משלב קטן אחד.'];
 
 /** The message after the n-th miss (1 for the first). */
 export const missMessage = (tries: number) => MISS[(tries - 1) % MISS.length];
@@ -22,10 +22,15 @@ function givesAway(step: string, q: Question): boolean {
   return onlyNumbers ? rn.every(n => tn.includes(n)) : t.includes(right);
 }
 
-/** A short hint for the question as trusted HTML (so equations keep their left-to-right markup), never its answer.
- *  `tries` picks a different generic nudge each time. */
-export function hintFor(q: Question, tries: number): string {
-  const first = q.explain.split(/<br\s*\/?>/)[0];
-  if (text(first) && !givesAway(first, q)) return first;
-  return NUDGE[(tries - 2 + NUDGE.length) % NUDGE.length];
+/**
+ * The hints for a question, from a small nudge to more of the working, as trusted HTML (so equations keep their
+ * left-to-right markup). Never the answer. When the explanation cannot be used safely the ladder is three nudges.
+ */
+export function hintLadder(q: Question): string[] {
+  const steps = q.explain.split(/<br\s*\/?>/);
+  const safe = (n: number) => { const h = steps.slice(0, n).join('<br>'); return text(h) && !givesAway(h, q) ? h : null; };
+  const one = safe(1);
+  if (!one) return [...NUDGE];
+  const two = steps.length >= 2 ? safe(2) : null;
+  return two ? [NUDGE[0], one, two] : [NUDGE[0], one];
 }

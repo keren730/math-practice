@@ -1,8 +1,8 @@
 // Building a practice: which questions, from which subtopics, how many.
 import { QN } from '../config';
-import { shuffle } from '../lib/random';
+import { pick, shuffle } from '../lib/random';
 import type { Generator, Level, Question } from '../types';
-import { gensFor, mockGens } from './index';
+import { gensFor, mockGens, subGens } from './index';
 import { ALLSUBS, TOPICS } from './topics';
 
 interface PracticeInfo {
@@ -43,4 +43,15 @@ export function questionsFor(id: string, level: Level): Question[] {
   if (!info) return [];
   const gens = info.exact ? mockGens() : gensFor(id);
   return buildQuestions(gens, info.exact ? gens.length : QN, info.exact, level);
+}
+
+/** A "your turn" question: the same kind (same generator) with new numbers. Null if its subtopic is unknown. */
+export function twinOf(q: Question, level: Level): Question | null {
+  const sub = ALLSUBS.find(x => x.id === q.sub);
+  if (!sub) return null;
+  const gens = subGens(sub);
+  const g = q.gen !== undefined && gens[q.gen] ? gens[q.gen] : pick(gens);   // an older saved run has no generator tag
+  let t: Question, tries = 0;
+  do { t = g(level); tries++; } while (t.q + t.svg === q.q + q.svg && tries < 8);
+  return { ...t, twin: true };
 }

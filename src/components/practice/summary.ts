@@ -3,7 +3,7 @@
 import { BADGES } from '../../model/badges';
 import { streak } from '../../model/stats';
 import { reducer, type AppState } from '../../state/appState';
-import type { Session } from './session';
+import { regularCount, type Session } from './session';
 
 export interface Summary {
   stars: 0 | 1 | 2 | 3;
@@ -16,7 +16,7 @@ export interface Summary {
 export const starsFor = (pct: number): Summary['stars'] => (pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0);
 
 export function summarize(before: AppState, s: Session, now: number): Summary {
-  const n = s.qs.length, pct = Math.round(s.score / n * 100);
+  const n = regularCount(s), pct = Math.round(s.score / n * 100);
   const after = s.retry ? before : reducer(before, { type: 'finish', id: s.id, title: s.title, score: s.score, n, now });
   const key = s.id + (before.level === 2 ? '_h' : ''), prev = before.best[key];
   return {

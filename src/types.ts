@@ -11,6 +11,8 @@ export interface NumQuestion {
   unit: string;
   svg: string;
   sub?: string;              // which subtopic produced it (set by subGens)
+  gen?: number;              // which of the subtopic's generators produced it (set by subGens)
+  twin?: boolean;            // a "your turn" question after a shown solution: praise only, never counted
 }
 
 interface McOption { h: string; ok: boolean }
@@ -22,6 +24,8 @@ export interface McQuestion {
   explain: string;
   svg: string;
   sub?: string;
+  gen?: number;
+  twin?: boolean;
 }
 
 export type Question = NumQuestion | McQuestion;

@@ -1,6 +1,6 @@
 import { Html } from '../Html';
 import { Confetti } from './Confetti';
-import type { Session } from './session';
+import { regularCount, type Session } from './session';
 import type { Summary } from './summary';
 
 interface Props { s: Session; summary: Summary | null; name?: string; onRetryMistakes(): void; onAgain(): void; onHome(): void }
@@ -11,7 +11,7 @@ const message = (stars: number) => stars === 3 ? 'מדהים! אתם מוכני�
   : 'לא נורא, כל תרגול מקדם. נסו שוב אחרי שתקראו את ההסברים';
 
 export function Result({ s, summary, name, onRetryMistakes, onAgain, onHome }: Props) {
-  const n = s.qs.length, st = summary ? summary.stars : 0;
+  const n = regularCount(s), st = summary ? summary.stars : 0;
   return (
     <div className="screen s-result">
       {st === 3 && <Confetti />}

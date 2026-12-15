@@ -244,3 +244,11 @@ button{font-family:inherit;color:inherit}
 .fb.try{border:1.5px solid var(--try);background:var(--trybg)}
 .fb.try h3{color:var(--try)}
 .fb .hintline{margin:2px 0 8px;font-size:17px;line-height:1.7;background:#fff;border:1.5px dashed var(--try);border-radius:6px;padding:6px 10px}
+
+/* hints and the "your turn" question */
+.helprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:4px}
+.hintbtn{min-height:44px;padding:6px 16px;font-size:17px}
+.helprow .link{font-size:16px;min-height:44px}
+.qhead.twin{color:var(--red);font-weight:800}
+.qhead.twin .qn{background:#fff6cf;border-color:var(--red);font-size:20px}
+.yourturn{margin:10px 0 0;font-weight:800;color:var(--red);font-size:18px}

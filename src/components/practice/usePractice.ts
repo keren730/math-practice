@@ -1,9 +1,10 @@
 // The flow of a practice: which question we are on, scoring, saving the unfinished run, finishing.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playSound } from '../../lib/sound';
+import { twinOf } from '../../questions/session';
 import { clearRun, saveRun } from '../../storage';
 import { useApp } from '../../state/AppContext';
-import { freshSession, resumeSession, type Phase, type Session } from './session';
+import { canTwin, freshSession, regularCount, resumeSession, type Phase, type Session } from './session';
 import { summarize, type Summary } from './summary';
 
 export type How = 'first' | 'retry' | 'solution';   // right at once / right after a miss / solution shown
@@ -29,7 +30,7 @@ export function usePractice(id: string, resume?: boolean) {
     const sm = summarize(now.current, s, Date.now());      // before the state changes
     setSummary(sm);
     if (sm.stars >= 2) playSound('win');
-    if (!s.retry) finishPractice({ id: s.id, title: s.title, score: s.score, n: s.qs.length });
+    if (!s.retry) finishPractice({ id: s.id, title: s.title, score: s.score, n: regularCount(s) });
     clearRun();
     markHistory('result');
     setPhase('result');
@@ -56,15 +57,22 @@ export function usePractice(id: string, resume?: boolean) {
     onMiss(first: boolean) {
       if (!session || !first) return;
       const q = session.qs[session.i];
+      if (q.twin) return;                                                       // a "your turn" question is never counted
       setSession({ ...session, wrong: [...session.wrong, q] });
       if (!session.retry) answer(q.sub, false);
     },
-    /** A question ended. A point only for success on the first try. */
+    /** A question ended. A point only for success on the first try. After a shown solution comes a twin: praise only. */
     onDone(how: How) {
       if (!session) return;
+      const cur = session.qs[session.i];
       let next = session;
+      if (cur.twin) { keep(next, true); return; }
+      if (how === 'solution' && canTwin(session)) {
+        const t = twinOf(cur, level);
+        if (t) { next = { ...session, qs: [...session.qs.slice(0, session.i + 1), t, ...session.qs.slice(session.i + 1)] }; setSession(next); }
+      }
       if (how === 'first') {
-        next = { ...session, score: session.score + 1 };
+        next = { ...next, score: next.score + 1 };
         setSession(next);
         if (!session.retry) answer(session.qs[session.i].sub, true);
       }

@@ -1,13 +1,15 @@
 // One question: the typed or chosen answer, retries, feedback, focus. The card only renders this.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fmt } from '../../lib/format';
 import { pick } from '../../lib/random';
 import { playSound } from '../../lib/sound';
 import { useApp } from '../../state/AppContext';
 import type { Question } from '../../types';
+import { hintLadder } from './feedback';
 import type { How } from './usePractice';
 
 const PRAISE = ['כל הכבוד!', 'נכון מאוד!', 'מעולה!', 'יפה מאוד!'];
+export const SOLUTION_AFTER = 3;                   // misses before "let's see how to solve it" is offered
 
 export function useQuestion(q: Question, onMiss: (first: boolean) => void, onDone: (how: How) => void) {
   const { level } = useApp();
@@ -15,6 +17,8 @@ export function useQuestion(q: Question, onMiss: (first: boolean) => void, onDon
   const [flash, setFlash] = useState(false);          // a wrong typed answer: red + shake for a moment
   const [tried, setTried] = useState<number[]>([]);   // wrong options already pressed
   const [tries, setTries] = useState(0);
+  const [hints, setHints] = useState(0);             // how many hints were asked for
+  const ladder = useMemo(() => hintLadder(q), [q]);
   const [how, setHow] = useState<How | null>(null);
   const [praise] = useState(() => pick(PRAISE));
   const missed = useRef(false);
@@ -49,8 +53,12 @@ export function useQuestion(q: Question, onMiss: (first: boolean) => void, onDon
   const correct = q.type === 'num' ? `<span class="eq">${fmt(q.answer)}</span> ${q.unit}` : q.options.find(o => o.ok)!.h;
 
   const api = {
-    value, setValue, flash, tried, tries, how, done, praise, correct,
-    points: level === 2 ? 2 : 1,                      // what a first-try answer is worth (same as the class board)
+    value, setValue, flash, tried, tries, how, done, praise, correct, hints,
+    points: q.twin ? 0 : level === 2 ? 2 : 1,         // what a first-try answer is worth (same as the class board); a twin is praise only
+    hint: hints > 0 ? ladder[hints - 1] : null,       // the latest hint asked for (trusted HTML)
+    canHint: tries > 0 && hints < ladder.length,
+    canSolve: tries >= SOLUTION_AFTER && !q.twin,     // a twin never offers the solution
+    askHint() { setHints(h => Math.min(h + 1, ladder.length)); },
     check() {
       if (done || q.type !== 'num') return;
       const raw = value.replace(/[,\s]/g, '');

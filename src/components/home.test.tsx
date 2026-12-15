@@ -60,3 +60,13 @@ test('earned badges are shown in colour and the rest say how to get them', async
   expect(screen.getByText('לתרגל 7 ימים ברצף')).toBeTruthy();       // a locked badge shows what to do
   expect(JSON.parse(localStorage.getItem('mivdak-d4-v1-stats')!).badges).toEqual(['streak3']);   // and it is kept
 });
+
+test('the resume banner counts real questions only, not "your turn" twins', async () => {
+  seed();
+  const mk = (t: string, twin = false) => ({ type: 'num', q: t, answer: 1, explain: 'e', unit: '', svg: '', sub: 'muldiv', ...(twin ? { twin: true } : {}) });
+  const qs = [mk('a'), mk('b'), mk('t', true), mk('c'), ...Array.from({ length: 9 }, (_, i) => mk('r' + i))];   // 12 real + 1 twin
+  localStorage.setItem('mivdak-d4-v1-run', JSON.stringify({ title: 'כפל', id: 'muldiv', exact: false, qs, i: 2, ans: false, score: 1, wrong: [], ts: Date.now() }));
+  const { user } = renderApp();
+  await openHome(user);
+  expect(q('.resume')).toHaveTextContent('שאלה 2 מתוך 12');      // on the twin: still question 2 of 12
+});

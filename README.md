@@ -41,12 +41,13 @@ src/
     home/               TodayCard (streak, points, goal, recommended practice), BadgeShelf, useToday (logic)
     practice/           Practice (container), QuestionCard, Result and Confetti (render only), usePractice and useQuestion (logic),
                         summary.ts (what a finished practice earned: points, streak, new best, new badges),
-                        feedback.ts (miss messages and the hint, which never gives the answer away)
+                        feedback.ts (miss messages and the hint ladder, which never gives the answer away),
+                        session.ts (practice state; twins are not counted: regularCount, position, canTwin)
     class/              ClassTab (render only), useJoinClass, useRanking, useBoard, useCopy (logic)
   lib/                  random, format, markup (fractions, equations); sound.ts (Web Audio effects + mute setting)
   questions/            generators per topic (decimal, arithmetic, fractions, geometry),
                         topics.ts (the curriculum and workbook pages), index.ts (registry, question sets),
-                        session.ts (build a practice from an id)
+                        session.ts (build a practice from an id; twinOf: a "your turn" question after a shown solution)
   model/                pure logic: stats.ts (progress per subtopic, streaks), classboard.ts (class codes, ranking),
                         recommend.ts (what to practise next, daily goal), badges.ts (earned once, kept)
   test/                 test helpers: renderApp, an in-memory fake Firestore

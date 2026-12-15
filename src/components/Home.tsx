@@ -3,6 +3,7 @@ import { QM } from '../config';
 import { TOPICS } from '../questions/topics';
 import { subStat } from '../model/stats';
 import { clearRun, loadRun } from '../storage';
+import { position } from './practice/session';
 import { useApp } from '../state/AppContext';
 import type { Progress, Topic } from '../types';
 import { BottomNav } from './BottomNav';
@@ -21,10 +22,11 @@ function ResumeBanner() {
   const { go } = useApp();
   const [run, setRun] = useState(loadRun);
   if (!run) return null;
-  const at = Math.min(run.ans ? run.i + 2 : run.i + 1, run.qs.length);
+  const resumeAt = run.ans && run.i < run.qs.length - 1 ? run.i + 1 : run.i;      // the same rule as resumeSession
+  const { index, n } = position({ qs: run.qs, i: resumeAt });                       // twins are not counted
   return (
     <div className="resume">
-      <div><b>יש תרגול שלא סיימתם</b><div>{run.title} · שאלה {at} מתוך {run.qs.length}</div></div>
+      <div><b>יש תרגול שלא סיימתם</b><div>{run.title} · שאלה {index + 1} מתוך {n}</div></div>
       <div className="ra">
         <button className="btn" onClick={() => go({ s: 'quiz', id: run.id, resume: true }, 'push')}>להמשיך</button>
         <button className="link" onClick={() => { clearRun(); setRun(null); }}>ביטול התרגול</button>

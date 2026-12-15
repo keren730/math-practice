@@ -1,19 +1,21 @@
 import type { Question } from '../../types';
 import { Html } from '../Html';
 import { SoundToggle } from '../SoundToggle';
-import { hintFor, missMessage } from './feedback';
+import { missMessage } from './feedback';
 import type { How } from './usePractice';
 import { useQuestion } from './useQuestion';
 
 interface Props {
   q: Question; index: number; n: number; title: string; score: number;
+  last: boolean;                      // no question after this one
+  nextIsTwin: boolean;                // a "your turn" question follows this one
   onExit(): void;
   onMiss(first: boolean): void;
   onDone(how: How): void;
   onNext(): void;
 }
 
-export function QuestionCard({ q, index, n, title, score, onExit, onMiss, onDone, onNext }: Props) {
+export function QuestionCard({ q, index, n, title, score, last, nextIsTwin, onExit, onMiss, onDone, onNext }: Props) {
   const [c, { input, feedback, nextBtn }] = useQuestion(q, onMiss, onDone);
   return (
     <div className="screen s-quiz">
@@ -22,14 +24,16 @@ export function QuestionCard({ q, index, n, title, score, onExit, onMiss, onDone
         <div className="prog" aria-hidden="true">
           {Array.from({ length: n }, (_, k) => <i key={k} className={k < index ? 'on' : k === index ? 'cur' : ''} />)}
         </div>
-        <span className="cnt">{index + 1} מתוך {n}</span>
+        <span className="cnt">{q.twin ? 'עכשיו אתם!' : `${index + 1} מתוך ${n}`}</span>
         <span key={score} className="score" aria-label={`${score} תשובות נכונות`}>★ {score}</span>
         <SoundToggle />
       </div>
       <div className="sbody">
         <div className="card">
-          {c.how === 'first' && <span className="plus" aria-hidden="true">+{c.points}</span>}
-          <div className="qhead"><span className="qn">{index + 1}</span><span>{title}</span></div>
+          {c.how === 'first' && c.points > 0 && <span className="plus" aria-hidden="true">+{c.points}</span>}
+          {q.twin
+            ? <div className="qhead twin"><span className="qn" aria-hidden="true">🎯</span><span>עכשיו אתם! אותו סוג תרגיל, מספרים חדשים</span></div>
+            : <div className="qhead"><span className="qn">{index + 1}</span><span>{title}</span></div>}
           {q.svg && <Html className="figwrap" html={q.svg} />}
           <Html className="qtext" html={q.q} />
           <div id="ans">
@@ -55,20 +59,22 @@ export function QuestionCard({ q, index, n, title, score, onExit, onMiss, onDone
             {c.done ? (
               <div className={'fb ' + (c.how === 'solution' ? 'try' : 'ok')}>
                 <h3>
-                  {c.how === 'first' && <><span className="mark">✓</span>{c.praise}</>}
-                  {c.how === 'retry' && <><span className="mark">✓</span>הצלחתם! התשובה: <Html as="mark" html={c.correct} /></>}
+                  {c.how === 'first' && <><span className="mark">✓</span>{q.twin ? 'הצלחתם לבד! 💪' : c.praise}</>}
+                  {c.how === 'retry' && <><span className="mark">✓</span>{q.twin ? 'הצלחתם לבד! 💪 התשובה:' : 'הצלחתם! התשובה:'} <Html as="mark" html={c.correct} /></>}
                   {c.how === 'solution' && <><span className="mark" aria-hidden="true">💡</span>הפתרון: <Html as="mark" html={c.correct} /></>}
                 </h3>
                 <Html className="why" html={q.explain} />
+                {c.how === 'solution' && nextIsTwin && <p className="yourturn">עכשיו תנסו אחד דומה, בעצמכם! 🎯</p>}
               </div>
             ) : c.tries > 0 && (
               <div className="fb try">
                 <h3><span className="mark" aria-hidden="true">↻</span>{missMessage(c.tries)}</h3>
-                {c.tries >= 2 && (
-                  <>
-                    <div className="hintline"><span aria-hidden="true">💡</span> <b>רמז:</b> <Html as="span" html={hintFor(q, c.tries)} /></div>
-                    <div className="why">צריכים עזרה? <button className="link" onClick={c.showSolution}>הראו לי את הפתרון</button></div>
-                  </>
+                {c.hint && <div className="hintline"><span aria-hidden="true">💡</span> <b>רמז:</b> <Html as="span" html={c.hint} /></div>}
+                {(c.canHint || c.canSolve) && (
+                  <div className="helprow">
+                    {c.canHint && <button className="btn alt hintbtn" onClick={c.askHint}>💡 {c.hints === 0 ? 'רמז' : 'עוד רמז'}</button>}
+                    {c.canSolve && <button className="link" onClick={c.showSolution}>בואו נראה איך פותרים</button>}
+                  </div>
                 )}
               </div>
             )}
@@ -76,7 +82,7 @@ export function QuestionCard({ q, index, n, title, score, onExit, onMiss, onDone
         </div>
       </div>
       <div className="qbar" id="qbar">
-        {c.done && <button ref={nextBtn} className="btn big wide" onClick={onNext}>{index === n - 1 ? 'לסיום' : 'השאלה הבאה ←'}</button>}
+        {c.done && <button ref={nextBtn} className="btn big wide" onClick={onNext}>{last ? 'לסיום' : nextIsTwin && c.how === 'solution' ? 'עכשיו אתם! ←' : 'השאלה הבאה ←'}</button>}
       </div>
     </div>
   );

@@ -3,14 +3,29 @@ import { expect, test, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import { renderApp, stats } from '../test/render';
 
+// Real questions, but a "your turn" twin always asks 2 + 2, so the test knows its answer.
+vi.mock('../questions/session', async orig => {
+  const real = await orig<typeof import('../questions/session')>();
+  const { num } = await import('../questions/make');
+  return { ...real, twinOf: () => ({ ...num('2 + 2 = ?', 4, 'ארבע'), sub: 'muldiv', twin: true }) };
+});
+
 const answeredTotal = () => Object.values(stats().a as Record<string, { t: number }>).reduce((n, x) => n + x.t, 0);
 const q = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const qa = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
-const nextBtn = () => screen.queryByRole('button', { name: /השאלה הבאה|לסיום/ });
+const nextBtn = () => screen.queryByRole('button', { name: /השאלה הבאה|לסיום|עכשיו אתם/ });
 
 test('a kid can start, practise a full set, and resume', async () => {
   const { user, container } = renderApp();
   const input = () => q('.numrow input') as HTMLInputElement;
+  const solveTwin = async () => {                    // after a shown solution comes a "your turn" question
+    if (!q('.qhead.twin')) return;
+    expect(q('.top .cnt')).toHaveTextContent('עכשיו אתם!');
+    await user.type(input(), '4');
+    await user.click(screen.getByRole('button', { name: 'בדיקה' }));
+    expect(q('.fb')).toHaveTextContent('הצלחתם לבד');
+    await user.click(nextBtn()!);
+  };
 
   // ---- welcome screen: a name is required ----
   expect(q('.welcome')).toBeTruthy();
@@ -51,17 +66,18 @@ test('a kid can start, practise a full set, and resume', async () => {
     expect(q('.top .cnt')).toHaveTextContent(`${n} מתוך 12`);
     if (qa('.opt').length) {                         // multiple choice: tap options until one is right
       for (const b of qa('.opt')) { if (nextBtn()) break; await user.click(b); }
-    } else {                                         // number: two wrong tries, then ask for the solution
-      await user.type(input(), '-1');
-      await user.click(screen.getByRole('button', { name: 'בדיקה' }));
-      expect(nextBtn()).toBeNull();                  // a wrong number does not finish the question
-      await waitFor(() => expect(input()).toHaveValue(''));
-      await user.type(input(), '-2');
-      await user.click(screen.getByRole('button', { name: 'בדיקה' }));
-      await user.click(await screen.findByRole('button', { name: 'הראו לי את הפתרון' }));
+    } else {                                         // number: three wrong tries, then ask to see how to solve it
+      for (const v of ['-1', '-2', '-3']) {
+        await user.type(input(), v);
+        await user.click(screen.getByRole('button', { name: 'בדיקה' }));
+        expect(nextBtn()).toBeNull();                // a wrong number does not finish the question
+        await waitFor(() => expect(input()).toHaveValue(''));
+      }
+      await user.click(await screen.findByRole('button', { name: 'בואו נראה איך פותרים' }));
     }
     expect(nextBtn()).toBeTruthy();
     await user.click(nextBtn()!);
+    await solveTwin();
   }
 
   // ---- results ----
@@ -80,14 +96,15 @@ test('a kid can start, practise a full set, and resume', async () => {
   for (let n = 0; n < 2; n++) {
     for (const b of qa('.opt')) { if (nextBtn()) break; await user.click(b); }
     if (!nextBtn()) {
-      for (const v of ['-1', '-2']) {
+      for (const v of ['-1', '-2', '-3']) {
         await user.type(input(), v);
         await user.click(screen.getByRole('button', { name: 'בדיקה' }));
         await waitFor(() => expect(input()).toHaveValue(''));
       }
-      await user.click(screen.getByRole('button', { name: 'הראו לי את הפתרון' }));
+      await user.click(screen.getByRole('button', { name: 'בואו נראה איך פותרים' }));
     }
     await user.click(nextBtn()!);
+    await solveTwin();
   }
   expect(q('.top .cnt')).toHaveTextContent('3 מתוך 12');
   await user.click(screen.getByRole('button', { name: 'יציאה מהתרגול' }));
